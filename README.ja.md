@@ -46,6 +46,9 @@ brew install --cask markread
 | 操作 | macOS | Windows |
 | :--- | :--- | :--- |
 | Markdown ファイルを開く | `⌘O` | `Ctrl+O` |
+| 新規 Markdown ファイル（編集モード） | `⌘N` | — |
+| 編集モードの切替 | `⌘E` | — |
+| 保存 / 別名で保存 | `⌘S` / `⇧⌘S` | — |
 | アウトライン（TOC）切替 | `⇧⌘O` | `Ctrl+Shift+O` |
 | ドキュメント内検索 / 次 / 前 | `⌘F` / `⌘G` / `⇧⌘G` | `Ctrl+F` / `F3` / `Shift+F3` |
 | Front Matter 表示切替 | `⇧⌘M` | `Ctrl+Shift+M` |

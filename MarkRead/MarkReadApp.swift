@@ -1,21 +1,27 @@
 import AppKit
+import os
 import SwiftUI
 
 struct WindowPayload: Codable, Hashable {
-    let url: URL?
+    var url: URL?
+    var instanceID: UUID? = nil
+    /// Set by File > New; the window starts an untitled document in edit mode.
+    var isNewDocument: Bool? = nil
 }
 
 final class AppRouter {
     static let shared = AppRouter()
 
+    private struct ReaderWindow {
+        let id: UUID
+        weak var document: MarkdownDocumentState?
+        weak var reference: WindowReference?
+    }
+
     private var initialQueue: [URL] = []
-    /// Windows currently showing the welcome screen, keyed by a per-window ID.
-    /// External open requests fill one of these before spawning a new window.
-    private var emptyWindowLoaders: [UUID: (URL) -> Void] = [:]
-    private var emptyWindowOrder: [UUID] = []
-    /// Windows currently showing a document.
-    private(set) var documentWindowIDs: Set<UUID> = []
-    var openNewWindow: ((URL) -> Void)?
+    private var readerWindows: [ReaderWindow] = []
+    private var openingURLs: Set<URL> = []
+    private var openNewWindow: ((URL) -> Void)?
 
     private init() {
         // Parse CLI file arguments if launched via terminal: MarkRead path/to/file.md
@@ -23,57 +29,111 @@ final class AppRouter {
         for arg in args {
             guard !arg.hasPrefix("-") else { continue }
             let url = URL(fileURLWithPath: arg).standardizedFileURL
-            if FileManager.default.fileExists(atPath: url.path) {
+            if FileManager.default.fileExists(atPath: url.path), !initialQueue.contains(url) {
                 initialQueue.append(url)
             }
         }
     }
 
     func enqueueExternalURLs(_ urls: [URL]) {
-        for url in urls {
-            if let id = emptyWindowOrder.first, let loader = emptyWindowLoaders[id] {
-                unregisterEmptyWindow(id)
-                loader(url)
+        for requestedURL in urls {
+            let url = requestedURL.standardizedFileURL
+            if let existingWindow = readerWindows.first(where: { $0.document?.fileURL == url }) {
+                openLog.notice("route \(url.path, privacy: .public): already open")
+                existingWindow.reference?.bringToFront()
+            } else if openingURLs.contains(url) {
+                openLog.notice("route \(url.path, privacy: .public): window already opening")
+                continue
+            } else if let emptyWindow = readerWindows.first(where: { $0.document?.hasDocument == false }) {
+                openLog.notice("route \(url.path, privacy: .public): load into welcome window")
+                emptyWindow.document?.load(url: url)
+                emptyWindow.reference?.bringToFront()
             } else if let openNewWindow {
+                openLog.notice("route \(url.path, privacy: .public): open new window")
+                openingURLs.insert(url)
                 openNewWindow(url)
-            } else {
-                // No window yet (cold launch): the first window claims it on appear.
+            } else if !initialQueue.contains(url) {
+                openLog.notice("route \(url.path, privacy: .public): queued until a window appears")
                 initialQueue.append(url)
             }
         }
     }
 
-    func registerEmptyWindow(_ id: UUID, loader: @escaping (URL) -> Void) {
-        if emptyWindowLoaders[id] == nil { emptyWindowOrder.append(id) }
-        emptyWindowLoaders[id] = loader
+    func registerWindow(
+        _ id: UUID,
+        document: MarkdownDocumentState,
+        reference: WindowReference,
+        initialURL: URL?,
+        openNewWindow: @escaping (URL) -> Void
+    ) {
+        unregisterWindow(id)
+        openLog.notice("window \(id.uuidString, privacy: .public) appeared, initialURL=\(initialURL?.path ?? "nil", privacy: .public), queued=\(self.initialQueue.count)")
+        readerWindows.append(ReaderWindow(id: id, document: document, reference: reference))
+        if let initialURL {
+            let url = initialURL.standardizedFileURL
+            openingURLs.remove(url)
+            document.load(url: url)
+        }
+        self.openNewWindow = openNewWindow
+        let queuedURLs = initialQueue
+        initialQueue.removeAll()
+        enqueueExternalURLs(queuedURLs)
     }
 
-    func unregisterEmptyWindow(_ id: UUID) {
-        emptyWindowLoaders[id] = nil
-        emptyWindowOrder.removeAll { $0 == id }
-    }
-
-    func isEmptyWindowRegistered(_ id: UUID) -> Bool {
-        emptyWindowLoaders[id] != nil
-    }
-
-    func setDocumentWindow(_ id: UUID, hasDocument: Bool) {
-        if hasDocument {
-            documentWindowIDs.insert(id)
+    /// A Finder "open" event that SwiftUI delivered to the window `id`. SwiftUI picked that
+    /// window, so it is the one on screen: fill it if it still shows the welcome screen.
+    func openURL(_ requestedURL: URL, deliveredTo id: UUID) {
+        guard requestedURL.isFileURL else { return }
+        let url = requestedURL.standardizedFileURL
+        openLog.notice("onOpenURL in window \(id.uuidString, privacy: .public): \(url.path, privacy: .public)")
+        if let window = readerWindows.first(where: { $0.id == id }),
+           let document = window.document,
+           !document.hasDocument,
+           !readerWindows.contains(where: { $0.document?.fileURL == url }) {
+            openingURLs.remove(url)
+            document.load(url: url)
+            window.reference?.bringToFront()
         } else {
-            documentWindowIDs.remove(id)
+            enqueueExternalURLs([url])
         }
     }
 
-    func claimInitialURL() -> URL? {
-        guard !initialQueue.isEmpty else { return nil }
-        return initialQueue.removeFirst()
+    func unregisterWindow(_ id: UUID) {
+        readerWindows.removeAll { $0.id == id }
+    }
+
+    var hasUnsavedDocuments: Bool {
+        readerWindows.contains { $0.document?.isDirty == true }
+    }
+
+    func shouldCloseWelcomeWindow(_ id: UUID) -> Bool {
+        readerWindows.contains { $0.id == id && $0.document?.hasDocument == false }
+            && readerWindows.contains { $0.id != id && $0.document?.hasDocument == true }
     }
 }
 
+let openLog = Logger(subsystem: "com.markread.app", category: "open")
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard AppRouter.shared.hasUnsavedDocuments else { return .terminateNow }
+        let l10n = ReaderPreferences.shared.l10n
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = l10n.quitWithUnsavedPrompt
+        alert.informativeText = l10n.saveChangesDetail
+        alert.addButton(withTitle: l10n.cancelButton)
+        alert.addButton(withTitle: l10n.quitButton)
+        return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
+    }
+
+    /// SwiftUI hands Finder "open" events to the window's onOpenURL first and passes only
+    /// what is left here, often nothing; files that do arrive here are routed the same way.
     func application(_ application: NSApplication, open urls: [URL]) {
-        AppRouter.shared.enqueueExternalURLs(urls)
+        let fileURLs = urls.filter(\.isFileURL)
+        guard !fileURLs.isEmpty else { return }
+        openLog.notice("application(_:open:): \(fileURLs.map(\.path), privacy: .public)")
+        AppRouter.shared.enqueueExternalURLs(fileURLs)
     }
 }
 
@@ -87,7 +147,10 @@ struct MarkReadApp: App {
 
     var body: some Scene {
         WindowGroup(id: "reader", for: WindowPayload.self) { $payload in
-            ReaderWindowHost(initialURL: payload.url)
+            ReaderWindowView(payload: $payload)
+                // Existing windows take Finder "open" events (see onOpenURL in ReaderWindowView),
+                // so SwiftUI does not spawn an extra empty window for each one.
+                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         } defaultValue: {
             WindowPayload(url: nil)
         }
@@ -95,6 +158,8 @@ struct MarkReadApp: App {
         .defaultSize(width: 960, height: 720)
         .commands {
             CommandGroup(replacing: .newItem) {
+                NewDocumentButton(title: l10n.newMenu, windowActions: windowActions)
+
                 Button(l10n.openMenu) {
                     windowActions?.openFile()
                 }
@@ -103,6 +168,20 @@ struct MarkReadApp: App {
                 Button(l10n.openShowcaseMenu) {
                     windowActions?.openSample()
                 }
+
+                Divider()
+
+                Button(l10n.saveMenu) {
+                    windowActions?.save()
+                }
+                .keyboardShortcut("s", modifiers: .command)
+                .disabled(!(windowActions?.isEditable ?? false))
+
+                Button(l10n.saveAsMenu) {
+                    windowActions?.saveAs()
+                }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+                .disabled(!(windowActions?.isEditable ?? false))
 
                 Divider()
 
@@ -156,6 +235,18 @@ struct MarkReadApp: App {
             }
 
             CommandMenu(l10n.viewMenu) {
+                Button {
+                    windowActions?.toggleEditing()
+                } label: {
+                    if windowActions?.isEditing == true {
+                        Label(l10n.editModeMenu, systemImage: "checkmark")
+                    } else {
+                        Text(l10n.editModeMenu)
+                    }
+                }
+                .keyboardShortcut("e", modifiers: .command)
+                .disabled(!(windowActions?.isEditable ?? false))
+
                 Button(l10n.toggleOutline) {
                     windowActions?.toggleSidebar()
                 }
@@ -232,19 +323,21 @@ struct MarkReadApp: App {
     }
 }
 
-private struct ReaderWindowHost: View {
-    let initialURL: URL?
+/// File > New (⌘N). A window still on the welcome screen becomes the new document;
+/// otherwise, or with no window at all, a new window opens.
+private struct NewDocumentButton: View {
+    let title: String
+    let windowActions: WindowActions?
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        ReaderWindowView(initialURL: initialURL)
-            // Finder "open" events are routed by AppDelegate/AppRouter. Without this,
-            // SwiftUI also spawns an extra empty window for every external open event.
-            .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
-            .onAppear {
-                AppRouter.shared.openNewWindow = { url in
-                    openWindow(id: "reader", value: WindowPayload(url: url))
-                }
+        Button(title) {
+            if let windowActions, !windowActions.hasDocument {
+                windowActions.newDocument()
+            } else {
+                openWindow(id: "reader", value: WindowPayload(url: nil, instanceID: UUID(), isNewDocument: true))
             }
+        }
+        .keyboardShortcut("n", modifiers: .command)
     }
 }

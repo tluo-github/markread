@@ -3,6 +3,10 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct WindowActions {
+    let newDocument: () -> Void
+    let save: () -> Void
+    let saveAs: () -> Void
+    let toggleEditing: () -> Void
     let openFile: () -> Void
     let openSample: () -> Void
     let reload: () -> Void
@@ -15,15 +19,28 @@ struct WindowActions {
     let exportHTML: () -> Void
     let hasDocument: Bool
     let hasFileURL: Bool
+    let isEditable: Bool
+    let isEditing: Bool
 }
 
 /// Weak handle to the NSWindow hosting a reader view.
 final class WindowReference {
     weak var window: NSWindow?
+    /// Retained here because NSWindow holds its delegate weakly.
+    let closeGuard = WindowCloseGuard()
+
+    func bringToFront() {
+        guard let window else { return }
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        window.makeKeyAndOrderFront(nil)
+    }
 }
 
 private struct WindowChromeSync: NSViewRepresentable {
     let backgroundColor: NSColor
+    let isDocumentEdited: Bool
     let windowRef: WindowReference
 
     func makeNSView(context: Context) -> NSView {
@@ -43,8 +60,10 @@ private struct WindowChromeSync: NSViewRepresentable {
     private func apply(to window: NSWindow?) {
         guard let window else { return }
         windowRef.window = window
+        windowRef.closeGuard.install(on: window)
         window.titlebarAppearsTransparent = true
         window.backgroundColor = backgroundColor
+        window.isDocumentEdited = isDocumentEdited
     }
 }
 
@@ -60,7 +79,9 @@ extension FocusedValues {
 }
 
 struct ReaderWindowView: View {
-    let initialURL: URL?
+    /// The window's restorable value: which file it opened with, or a request for a new document.
+    @Binding var payload: WindowPayload
+    @Environment(\.openWindow) private var openWindow
 
     @StateObject private var document = MarkdownDocumentState()
     @StateObject private var webController = WebViewController()
@@ -68,6 +89,7 @@ struct ReaderWindowView: View {
     @State private var isFindVisible = false
     @State private var findQuery = ""
     @State private var isDropTargeted = false
+    @State private var isEditing = false
     @State private var windowID = UUID()
     @State private var windowRef = WindowReference()
 
@@ -75,6 +97,12 @@ struct ReaderWindowView: View {
     private let router = AppRouter.shared
 
     private var l10n: L10n { preferences.l10n }
+
+    private var showsEditor: Bool { isEditing && document.isEditable }
+
+    private var displayTitle: String {
+        document.isUntitled ? l10n.untitled : document.title
+    }
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -99,7 +127,7 @@ struct ReaderWindowView: View {
                             preferences: preferences,
                             controller: webController,
                             onFileDrop: { url in
-                                document.load(url: url, preserveScroll: false)
+                                openInThisWindow(url)
                             },
                             onDragHoverChanged: { hovering in
                                 isDropTargeted = hovering
@@ -108,12 +136,27 @@ struct ReaderWindowView: View {
                     } else {
                         WelcomeView(
                             l10n: l10n,
+                            onNewFile: startNewDocument,
                             onOpenFile: openFilePanel,
-                            onOpenSample: { document.loadSample() }
+                            onOpenSample: openSample
                         )
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                // The editor sits right of the preview; the preview keeps its place (and its
+                // loaded page) when edit mode turns on or off.
+                if showsEditor {
+                    Divider()
+                    MarkdownEditorView(
+                        text: document.content,
+                        fontSize: CGFloat(max(preferences.fontSize - 2, 11)),
+                        backgroundColor: preferences.theme.editorNSColor,
+                        focusOnAppear: true,
+                        onEdit: { document.edit($0) }
+                    )
+                    .frame(minWidth: 240, maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
 
             if isFindVisible && document.hasDocument {
@@ -150,9 +193,13 @@ struct ReaderWindowView: View {
             }
         }
         .background(preferences.theme.windowBackground)
-        .background(WindowChromeSync(backgroundColor: preferences.theme.windowNSColor, windowRef: windowRef))
+        .background(WindowChromeSync(
+            backgroundColor: preferences.theme.windowNSColor,
+            isDocumentEdited: document.isDirty,
+            windowRef: windowRef
+        ))
         .preferredColorScheme(preferences.theme.preferredColorScheme)
-        .navigationTitle(document.title)
+        .navigationTitle(displayTitle)
         .toolbar {
             ToolbarItem(placement: .navigation) {
                 Button {
@@ -167,6 +214,15 @@ struct ReaderWindowView: View {
             }
 
             ToolbarItemGroup(placement: .primaryAction) {
+                if document.isEditable {
+                    Button {
+                        toggleEditing()
+                    } label: {
+                        Image(systemName: showsEditor ? "pencil.circle.fill" : "pencil.circle")
+                    }
+                    .help(l10n.editModeTip)
+                }
+
                 if document.hasDocument {
                     Button {
                         openFind()
@@ -248,26 +304,39 @@ struct ReaderWindowView: View {
             handleDrop(providers: providers)
         }
         .onAppear {
-            if let initialURL {
-                document.load(url: initialURL, preserveScroll: false)
-            } else if let pending = router.claimInitialURL() {
-                document.load(url: pending, preserveScroll: false)
+            windowRef.closeGuard.shouldClose = { window in confirmClose(window) }
+            if payload.isNewDocument == true {
+                // Consume the request so a restored window does not start another new document.
+                payload.isNewDocument = nil
+                startNewDocument()
             }
-            updateEmptyWindowRegistration()
+            router.registerWindow(windowID, document: document, reference: windowRef, initialURL: payload.url) { url in
+                // The original payload can outlive the file currently displayed in a reader.
+                openWindow(id: "reader", value: WindowPayload(url: url, instanceID: UUID()))
+            }
+            if !document.hasDocument {
+                closeIfRedundant()
+            }
         }
         .onDisappear {
-            router.unregisterEmptyWindow(windowID)
-            router.setDocumentWindow(windowID, hasDocument: false)
+            router.unregisterWindow(windowID)
         }
-        .onChange(of: document.hasDocument) { _ in
-            updateEmptyWindowRegistration()
+        .onOpenURL { url in
+            router.openURL(url, deliveredTo: windowID)
         }
         .focusedSceneValue(
             \.windowActions,
             WindowActions(
+                newDocument: startNewDocument,
+                save: { save() },
+                saveAs: { save(choosingLocation: true) },
+                toggleEditing: toggleEditing,
                 openFile: openFilePanel,
-                openSample: { document.loadSample() },
-                reload: { document.reload(preserveScroll: true) },
+                openSample: openSample,
+                reload: {
+                    guard confirmDiscardChanges() else { return }
+                    document.reload(preserveScroll: true)
+                },
                 revealInFinder: {
                     if let url = document.fileURL {
                         NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -290,7 +359,9 @@ struct ReaderWindowView: View {
                     webController.exportHTML(suggestedName: base, title: document.title)
                 },
                 hasDocument: document.hasDocument,
-                hasFileURL: document.fileURL != nil
+                hasFileURL: document.fileURL != nil,
+                isEditable: document.isEditable,
+                isEditing: showsEditor
             )
         )
         .alert(
@@ -332,22 +403,108 @@ struct ReaderWindowView: View {
             .plainText
         ]
         if panel.runModal() == .OK, let url = panel.url {
+            openInThisWindow(url)
+        }
+    }
+
+    /// Opens `url` here, unless this window has unsaved edits: then it goes to another window.
+    private func openInThisWindow(_ url: URL) {
+        if document.isDirty {
+            router.enqueueExternalURLs([url])
+        } else {
             document.load(url: url, preserveScroll: false)
         }
     }
 
-    /// Lets the router route Finder "open" events into this window while it shows the welcome screen.
-    private func updateEmptyWindowRegistration() {
-        router.setDocumentWindow(windowID, hasDocument: document.hasDocument)
-        if document.hasDocument {
-            router.unregisterEmptyWindow(windowID)
-        } else {
-            let doc = document
-            router.registerEmptyWindow(windowID) { url in
-                doc.load(url: url, preserveScroll: false)
-            }
-            closeIfRedundant()
+    private func openSample() {
+        guard confirmDiscardChanges() else { return }
+        isEditing = false
+        document.loadSample()
+    }
+
+    private func startNewDocument() {
+        document.newUntitled(title: l10n.untitled)
+        isEditing = true
+    }
+
+    private func toggleEditing() {
+        guard document.isEditable else { return }
+        isEditing = !showsEditor
+    }
+
+    /// Saves to the document's file, or asks where when it has none or `choosingLocation`.
+    @discardableResult
+    private func save(choosingLocation: Bool = false) -> Bool {
+        guard document.isEditable else { return false }
+        if !choosingLocation, let url = document.fileURL {
+            return write(to: url)
         }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
+        panel.nameFieldStringValue = document.fileURL?.lastPathComponent ?? l10n.untitledFileName
+        panel.canCreateDirectories = true
+        panel.isExtensionHidden = false
+        if let directory = document.fileURL?.deletingLastPathComponent() {
+            panel.directoryURL = directory
+        }
+        guard panel.runModal() == .OK, let url = panel.url else { return false }
+        return write(to: url)
+    }
+
+    private func write(to url: URL) -> Bool {
+        do {
+            try document.save(to: url)
+            // Restore this window with the saved file next launch.
+            payload.url = document.fileURL
+            return true
+        } catch {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = l10n.saveErrorTitle
+            alert.informativeText = error.localizedDescription
+            alert.addButton(withTitle: l10n.okButton)
+            alert.runModal()
+            return false
+        }
+    }
+
+    private func confirmDiscardChanges() -> Bool {
+        guard document.isDirty else { return true }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = l10n.discardChangesPrompt(displayTitle)
+        alert.informativeText = l10n.saveChangesDetail
+        alert.addButton(withTitle: l10n.discardButton)
+        alert.addButton(withTitle: l10n.cancelButton)
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    /// Window close button / ⌘W: ask about unsaved edits in a sheet, then close again.
+    private func confirmClose(_ window: NSWindow) -> Bool {
+        guard document.isDirty else { return true }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = l10n.saveChangesPrompt(displayTitle)
+        alert.informativeText = l10n.saveChangesDetail
+        alert.addButton(withTitle: l10n.saveButton)
+        alert.addButton(withTitle: l10n.cancelButton)
+        alert.addButton(withTitle: l10n.dontSaveButton)
+        let doc = document
+        alert.beginSheetModal(for: window) { response in
+            switch response {
+            case .alertFirstButtonReturn:
+                // Let the sheet finish closing before a save panel may appear.
+                DispatchQueue.main.async {
+                    if save() { window.close() }
+                }
+            case .alertThirdButtonReturn:
+                doc.isDirty = false
+                window.close()
+            default:
+                break
+            }
+        }
+        return false
     }
 
     /// During launch SwiftUI may create more than one window (default window, restored
@@ -357,14 +514,9 @@ struct ReaderWindowView: View {
     /// pending open event fill this window instead.
     private func closeIfRedundant() {
         let id = windowID
-        let doc = document
         let ref = windowRef
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            guard router.isEmptyWindowRegistered(id),
-                  !doc.hasDocument,
-                  !router.documentWindowIDs.subtracting([id]).isEmpty
-            else { return }
-            router.unregisterEmptyWindow(id)
+            guard router.shouldCloseWelcomeWindow(id) else { return }
             ref.window?.close()
         }
     }
@@ -379,7 +531,7 @@ struct ReaderWindowView: View {
                 return
             }
             DispatchQueue.main.async {
-                document.load(url: url, preserveScroll: false)
+                openInThisWindow(url)
             }
         }
         return true

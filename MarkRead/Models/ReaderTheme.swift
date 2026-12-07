@@ -46,6 +46,25 @@ enum ReaderTheme: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Editor pane background: a shade dimmer than the preview so the two panes read apart.
+    var editorNSColor: NSColor {
+        switch self {
+        case .auto:
+            return NSColor(name: nil) { appearance in
+                let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                return isDark
+                    ? NSColor(srgbRed: 0.043, green: 0.051, blue: 0.067, alpha: 1.0) // #0b0d11
+                    : NSColor(srgbRed: 0.945, green: 0.949, blue: 0.957, alpha: 1.0) // #f1f2f4
+            }
+        case .githubLight, .vue:
+            return NSColor(srgbRed: 0.945, green: 0.949, blue: 0.957, alpha: 1.0) // #f1f2f4
+        case .night:
+            return NSColor(srgbRed: 0.075, green: 0.082, blue: 0.098, alpha: 1.0) // #131519
+        case .newsprint:
+            return NSColor(srgbRed: 0.906, green: 0.898, blue: 0.871, alpha: 1.0) // #e7e5de
+        }
+    }
+
     var windowBackground: Color {
         Color(nsColor: windowNSColor)
     }

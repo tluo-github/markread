@@ -46,6 +46,9 @@ Download from [GitHub Releases](https://github.com/tluo-github/markread/releases
 | Action | macOS | Windows |
 | :--- | :--- | :--- |
 | Open Markdown file | `⌘O` | `Ctrl+O` |
+| New Markdown file (edit mode) | `⌘N` | — |
+| Toggle edit mode | `⌘E` | — |
+| Save / Save As | `⌘S` / `⇧⌘S` | — |
 | Toggle Outline (TOC) | `⇧⌘O` | `Ctrl+Shift+O` |
 | Find in document | `⌘F` / `⌘G` / `⇧⌘G` | `Ctrl+F` / `F3` / `Shift+F3` |
 | Show / Hide Front Matter | `⇧⌘M` | `Ctrl+Shift+M` |

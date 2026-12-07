@@ -87,6 +87,8 @@ final class FileWatcher {
     }
 
     deinit {
-        stop()
+        // Reloading replaces this watcher, so the queued stop may no longer find self.
+        // Cancelling the source also closes its file descriptor.
+        source?.cancel()
     }
 }

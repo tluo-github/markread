@@ -76,6 +76,10 @@ struct L10n {
     }
 
     // Menus & Commands
+    var newMenu: String { t("New", "新建", "新增", "新規", "새로 만들기") }
+    var saveMenu: String { t("Save", "保存", "儲存", "保存", "저장") }
+    var saveAsMenu: String { t("Save As…", "另存为…", "另存新檔…", "別名で保存…", "다른 이름으로 저장…") }
+    var editModeMenu: String { t("Edit Mode", "编辑模式", "編輯模式", "編集モード", "편집 모드") }
     var openMenu: String { t("Open…", "打开…", "開啟…", "開く…", "열기…") }
     var openShowcaseMenu: String { t("Open Showcase Document", "打开示例文档", "開啟範例文件", "サンプルドキュメントを開く", "샘플 문서 열기") }
     var reloadFile: String { t("Reload File", "重新加载文件", "重新載入檔案", "ファイルを再読み込み", "파일 다시 불러오기") }
@@ -132,11 +136,11 @@ struct L10n {
     var welcomeSampleButton: String { t("Open Showcase", "打开示例文档", "開啟範例文件", "サンプルを開く", "샘플 열기") }
     var welcomeHint: String {
         t(
-            "Or drag & drop any .md file onto this window  ·  ⌘O to open",
-            "或直接拖入任意 .md 文件到此窗口  ·  按 ⌘O 打开",
-            "或直接拖曳任意 .md 檔案至此視窗  ·  按 ⌘O 開啟",
-            "または .md ファイルをこのウィンドウへドラッグ＆ドロップ  ·  ⌘O で開く",
-            "또는 .md 파일을 이 창으로 드래그 앤 드롭  ·  ⌘O로 열기"
+            "Or drag & drop any .md file onto this window  ·  ⌘O to open  ·  ⌘N for a new file",
+            "或直接拖入任意 .md 文件到此窗口  ·  按 ⌘O 打开  ·  按 ⌘N 新建",
+            "或直接拖曳任意 .md 檔案至此視窗  ·  按 ⌘O 開啟  ·  按 ⌘N 新增",
+            "または .md ファイルをこのウィンドウへドラッグ＆ドロップ  ·  ⌘O で開く  ·  ⌘N で新規作成",
+            "또는 .md 파일을 이 창으로 드래그 앤 드롭  ·  ⌘O로 열기  ·  ⌘N으로 새로 만들기"
         )
     }
 
@@ -172,5 +176,53 @@ struct L10n {
     var appearanceTip: String { t("Appearance & Themes", "外观与主题", "外觀與主題", "外観とテーマ", "화면 및 테마") }
     var dropPrompt: String { t("Drop to read Markdown", "松开即可阅读 Markdown", "放開即可閱讀 Markdown", "ドロップして Markdown を開く", "놓아서 Markdown 읽기") }
     var openErrorTitle: String { t("Unable to Open File", "无法打开文件", "無法開啟檔案", "ファイルを開けません", "파일을 열 수 없음") }
+    var editModeTip: String { t("Edit Mode (⌘E)", "编辑模式 (⌘E)", "編輯模式 (⌘E)", "編集モード (⌘E)", "편집 모드 (⌘E)") }
+    var welcomeNewButton: String { t("New Markdown File", "新建 Markdown 文件", "新增 Markdown 檔案", "新規 Markdown ファイル", "새 Markdown 파일") }
+    var untitled: String { t("Untitled", "未命名", "未命名", "名称未設定", "제목 없음") }
+    var untitledFileName: String { "\(untitled).md" }
+
+    // Unsaved changes
+    func saveChangesPrompt(_ name: String) -> String {
+        t(
+            "Do you want to save the changes you made to “\(name)”?",
+            "要保存对“\(name)”所做的更改吗？",
+            "要儲存對「\(name)」所做的變更嗎？",
+            "“\(name)”に加えた変更を保存しますか？",
+            "“\(name)”에 대한 변경 사항을 저장하겠습니까?"
+        )
+    }
+    var saveChangesDetail: String {
+        t(
+            "Your changes will be lost if you don’t save them.",
+            "如果不保存，你的更改将会丢失。",
+            "如果不儲存，你的變更將會遺失。",
+            "保存しないと、変更内容は失われます。",
+            "저장하지 않으면 변경 사항이 손실됩니다."
+        )
+    }
+    func discardChangesPrompt(_ name: String) -> String {
+        t(
+            "Discard unsaved changes to “\(name)”?",
+            "放弃对“\(name)”未保存的更改？",
+            "放棄對「\(name)」未儲存的變更？",
+            "“\(name)”の未保存の変更を破棄しますか？",
+            "“\(name)”의 저장하지 않은 변경 사항을 버리겠습니까?"
+        )
+    }
+    var quitWithUnsavedPrompt: String {
+        t(
+            "Some documents have unsaved changes. Quit anyway?",
+            "有文档尚未保存，仍要退出吗？",
+            "有文件尚未儲存，仍要結束嗎？",
+            "保存されていない書類があります。終了しますか？",
+            "저장하지 않은 문서가 있습니다. 그래도 종료하겠습니까?"
+        )
+    }
+    var saveButton: String { t("Save", "保存", "儲存", "保存", "저장") }
+    var dontSaveButton: String { t("Don’t Save", "不保存", "不儲存", "保存しない", "저장 안 함") }
+    var discardButton: String { t("Discard Changes", "放弃更改", "放棄變更", "変更を破棄", "변경 사항 버리기") }
+    var quitButton: String { t("Quit", "退出", "結束", "終了", "종료") }
+    var cancelButton: String { t("Cancel", "取消", "取消", "キャンセル", "취소") }
+    var saveErrorTitle: String { t("Unable to Save File", "无法保存文件", "無法儲存檔案", "ファイルを保存できません", "파일을 저장할 수 없음") }
     var okButton: String { t("OK", "好", "好", "OK", "확인") }
 }

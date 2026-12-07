@@ -46,6 +46,9 @@ brew install --cask markread
 | 操作 | macOS | Windows |
 | :--- | :--- | :--- |
 | 打开 Markdown 文件 | `⌘O` | `Ctrl+O` |
+| 新建 Markdown 文件（进入编辑模式） | `⌘N` | — |
+| 切换编辑模式 | `⌘E` | — |
+| 保存 / 另存为 | `⌘S` / `⇧⌘S` | — |
 | 显示/隐藏目录大纲 | `⇧⌘O` | `Ctrl+Shift+O` |
 | 文内查找 / 下一个 / 上一个 | `⌘F` / `⌘G` / `⇧⌘G` | `Ctrl+F` / `F3` / `Shift+F3` |
 | 显示/隐藏 Front Matter | `⇧⌘M` | `Ctrl+Shift+M` |

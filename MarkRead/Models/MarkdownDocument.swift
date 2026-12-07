@@ -11,13 +11,23 @@ final class MarkdownDocumentState: ObservableObject {
     @Published var readingMinutes: Int = 1
     @Published var errorMessage: String?
     @Published var isSample: Bool = false
+    /// A new document from File > New that has not been saved to disk yet.
+    @Published var isUntitled: Bool = false
+    /// The text has edits that are not saved to `fileURL` yet.
+    @Published var isDirty: Bool = false
     @Published var renderVersion: UUID = UUID()
     var preserveScrollOnNextRender: Bool = false
 
     private var fileWatcher: FileWatcher?
+    private var pendingPreviewRender: DispatchWorkItem?
 
     var hasDocument: Bool {
-        fileURL != nil || isSample
+        fileURL != nil || isSample || isUntitled
+    }
+
+    /// Files and new documents can be edited; the bundled showcase cannot.
+    var isEditable: Bool {
+        fileURL != nil || isUntitled
     }
 
     var baseDirectoryURL: URL? {
@@ -26,10 +36,13 @@ final class MarkdownDocumentState: ObservableObject {
 
     func load(url: URL, preserveScroll: Bool = false) {
         let standardized = url.standardizedFileURL
+        pendingPreviewRender?.cancel()
         do {
             let text = try String(contentsOf: standardized, encoding: .utf8)
             self.fileURL = standardized
             self.isSample = false
+            self.isUntitled = false
+            self.isDirty = false
             self.content = text
             self.title = standardized.lastPathComponent
             self.errorMessage = nil
@@ -48,6 +61,8 @@ final class MarkdownDocumentState: ObservableObject {
            let text = try? String(contentsOf: sampleURL, encoding: .utf8) {
             self.fileURL = nil
             self.isSample = true
+            self.isUntitled = false
+            self.isDirty = false
             self.content = text
             self.title = "Sample.md"
             self.errorMessage = nil
@@ -55,6 +70,58 @@ final class MarkdownDocumentState: ObservableObject {
             self.updateStats(from: text)
             self.renderVersion = UUID()
         }
+    }
+
+    func newUntitled(title: String) {
+        stopWatching()
+        pendingPreviewRender?.cancel()
+        fileURL = nil
+        isSample = false
+        isUntitled = true
+        isDirty = false
+        content = ""
+        self.title = title
+        errorMessage = nil
+        preserveScrollOnNextRender = false
+        updateStats(from: "")
+        renderVersion = UUID()
+    }
+
+    /// Text typed in the editor. The preview re-renders shortly after typing pauses.
+    func edit(_ text: String) {
+        guard text != content else { return }
+        content = text
+        isDirty = true
+        pendingPreviewRender?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.updateStats(from: self.content)
+            self.preserveScrollOnNextRender = true
+            self.renderVersion = UUID()
+        }
+        pendingPreviewRender = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+    }
+
+    func save(to url: URL) throws {
+        let standardized = url.standardizedFileURL
+        try content.write(to: standardized, atomically: true, encoding: .utf8)
+        fileURL = standardized
+        isUntitled = false
+        isSample = false
+        isDirty = false
+        title = standardized.lastPathComponent
+        watchFile(standardized)
+    }
+
+    /// Called by the file watcher. Our own saves and changes to a document with unsaved
+    /// edits leave the text alone, so typing is never replaced by what is on disk.
+    private func reloadAfterExternalChange() {
+        guard let url = fileURL, !isDirty,
+              let text = try? String(contentsOf: url, encoding: .utf8),
+              text != content
+        else { return }
+        load(url: url, preserveScroll: true)
     }
 
     func reload(preserveScroll: Bool = true) {
@@ -66,7 +133,12 @@ final class MarkdownDocumentState: ObservableObject {
         guard let baseDir = baseDirectoryURL else { return }
         let targetURL = URL(fileURLWithPath: path, relativeTo: baseDir).standardizedFileURL
         guard FileManager.default.fileExists(atPath: targetURL.path) else { return }
-        load(url: targetURL, preserveScroll: false)
+        if isDirty {
+            // Keep unsaved edits: follow the link in another window.
+            AppRouter.shared.enqueueExternalURLs([targetURL])
+        } else {
+            load(url: targetURL, preserveScroll: false)
+        }
     }
 
     func stopWatching() {
@@ -78,7 +150,7 @@ final class MarkdownDocumentState: ObservableObject {
         fileWatcher?.stop()
         let watcher = FileWatcher(url: url) { [weak self] in
             DispatchQueue.main.async {
-                self?.reload(preserveScroll: true)
+                self?.reloadAfterExternalChange()
             }
         }
         watcher.start()

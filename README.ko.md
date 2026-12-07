@@ -46,6 +46,9 @@ brew install --cask markread
 | 기능 | macOS | Windows |
 | :--- | :--- | :--- |
 | Markdown 파일 열기 | `⌘O` | `Ctrl+O` |
+| 새 Markdown 파일 (편집 모드) | `⌘N` | — |
+| 편집 모드 토글 | `⌘E` | — |
+| 저장 / 다른 이름으로 저장 | `⌘S` / `⇧⌘S` | — |
 | 목차(TOC) 토글 | `⇧⌘O` | `Ctrl+Shift+O` |
 | 문서 내 찾기 / 다음 / 이전 | `⌘F` / `⌘G` / `⇧⌘G` | `Ctrl+F` / `F3` / `Shift+F3` |
 | Front Matter 표시/숨기기 | `⇧⌘M` | `Ctrl+Shift+M` |

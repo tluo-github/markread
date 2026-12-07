@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WelcomeView: View {
     let l10n: L10n
+    let onNewFile: () -> Void
     let onOpenFile: () -> Void
     let onOpenSample: () -> Void
 
@@ -31,6 +32,15 @@ struct WelcomeView: View {
                         .padding(.vertical, 7)
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+
+                Button(action: onNewFile) {
+                    Label(l10n.welcomeNewButton, systemImage: "square.and.pencil")
+                        .font(.system(size: 13, weight: .medium))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                }
+                .buttonStyle(.bordered)
                 .controlSize(.large)
 
                 Button(action: onOpenSample) {

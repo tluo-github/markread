@@ -1,9 +1,9 @@
 cask "markread" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.1.4"
-  sha256 arm:   "ad1d97bf415dd55dfaaa65245256bee98da583568cef28ee2dec3eaa1e35e321",
-         intel: "9373084d4e226ad8252abf58e979b4ab8b721b013594ad2034cfb41a9474f3f1"
+  version "0.1.5"
+  sha256 arm:   "25b606b26d36ed59d11ba297f0d51beee92f09b37497b1ca4671f4be1dc0ff5b",
+         intel: "083ca49175ef4bd53e78063285cde2de46b8c7e2ace426116cce774869fc4158"
 
   url "https://github.com/tluo-github/markread/releases/download/v#{version}/MarkRead-#{version}-#{arch}.zip"
   name "MarkRead"

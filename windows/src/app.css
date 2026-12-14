@@ -392,17 +392,13 @@ body {
 }
 
 .welcome-icon {
-  width: 68px;
-  height: 68px;
-  margin: 0 auto 18px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #2a3241, #141820);
-  color: #f6f8fc;
-  font-family: Georgia, serif;
-  font-size: 38px;
-  line-height: 68px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 14px;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .welcome-card h1 {

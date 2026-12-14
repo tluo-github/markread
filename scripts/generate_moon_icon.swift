@@ -3,8 +3,10 @@
 // 用法：
 //   1. 生成 3 个 1024 候选与并排对比图：
 //      swift scripts/generate_moon_icon.swift --candidates ~/Documents/海印/markread/shots/T62
-//   2. 站长挑定后，替换 macOS AppIcon 全部尺寸（不动 Windows）：
-//      swift scripts/generate_moon_icon.swift --apply a [仓库根目录]
+//   2. 仅替换 macOS AppIcon 全部尺寸：
+//      swift scripts/generate_moon_icon.swift --apply b [仓库根目录]
+//   3. 一次性替换全仓库全部图标（macOS AppIcon + docs/icon.png + Windows Tauri 图标与网页图标）：
+//      swift scripts/generate_moon_icon.swift --apply-all b [仓库根目录]
 
 import AppKit
 import CoreGraphics
@@ -728,6 +730,90 @@ func applyToMacOSAppIcon(style: MoonStyle, rootDir: URL) throws {
     print("已按方案 \(style.rawValue.uppercased()) 生成全部 10 个 macOS AppIcon 尺寸到 \(iconsetDir.path)")
 }
 
+/// 生成标准多分辨率 Windows ICO（内嵌 16/24/32/48/64/128/256 的 PNG 帧）
+func buildWindowsICO(from masterImage: NSImage) -> Data {
+    let icoSizes = [16, 24, 32, 48, 64, 128, 256]
+    var pngFrames: [(size: Int, data: Data)] = []
+    for px in icoSizes {
+        let rep = resize(masterImage, pixels: px)
+        if let data = rep.representation(using: .png, properties: [:]) {
+            pngFrames.append((px, data))
+        }
+    }
+
+    var icoData = Data()
+    func appendUInt16LE(_ v: UInt16) {
+        var le = v.littleEndian
+        icoData.append(Data(bytes: &le, count: 2))
+    }
+    func appendUInt32LE(_ v: UInt32) {
+        var le = v.littleEndian
+        icoData.append(Data(bytes: &le, count: 4))
+    }
+
+    // ICONDIR 头（6 字节）
+    appendUInt16LE(0) // reserved
+    appendUInt16LE(1) // type = 1 (ICO)
+    appendUInt16LE(UInt16(pngFrames.count))
+
+    var offset = UInt32(6 + 16 * pngFrames.count)
+    for frame in pngFrames {
+        let dimByte: UInt8 = frame.size >= 256 ? 0 : UInt8(frame.size)
+        icoData.append(dimByte)          // width
+        icoData.append(dimByte)          // height
+        icoData.append(0)                // color palette count
+        icoData.append(0)                // reserved
+        appendUInt16LE(1)                // color planes
+        appendUInt16LE(32)               // bits per pixel
+        appendUInt32LE(UInt32(frame.data.count))
+        appendUInt32LE(offset)
+        offset += UInt32(frame.data.count)
+    }
+    for frame in pngFrames {
+        icoData.append(frame.data)
+    }
+    return icoData
+}
+
+/// 生成文档图标、Windows Tauri 图标（PNG + 多分辨率 ICO）与 Windows 网页图标
+func applyToDocsAndWindows(style: MoonStyle, rootDir: URL) throws {
+    let masterRep = renderIcon(style: style)
+    let masterImage = NSImage(size: NSSize(width: canvasSize, height: canvasSize))
+    masterImage.addRepresentation(masterRep)
+
+    // 1. docs/icon.png（512×512，五种语言 README 共用）
+    let docsDir = rootDir.appendingPathComponent("docs")
+    try FileManager.default.createDirectory(at: docsDir, withIntermediateDirectories: true)
+    let docsIconURL = docsDir.appendingPathComponent("icon.png")
+    try savePNG(resize(masterImage, pixels: 512), to: docsIconURL)
+    print("已生成文档图标 \(docsIconURL.path) (512×512)")
+
+    // 2. Windows Tauri 图标（PNG + 多分辨率 ICO）
+    let winIconsDir = rootDir.appendingPathComponent("windows/src-tauri/icons")
+    try FileManager.default.createDirectory(at: winIconsDir, withIntermediateDirectories: true)
+
+    let winPngSpecs: [(filename: String, pixels: Int)] = [
+        ("32x32.png", 32),
+        ("128x128.png", 128),
+        ("128x128@2x.png", 256),
+        ("icon.png", 512)
+    ]
+    for spec in winPngSpecs {
+        try savePNG(resize(masterImage, pixels: spec.pixels), to: winIconsDir.appendingPathComponent(spec.filename))
+    }
+
+    let icoURL = winIconsDir.appendingPathComponent("icon.ico")
+    try buildWindowsICO(from: masterImage).write(to: icoURL)
+    print("已生成 Windows Tauri 图标（4 个 PNG + 多分辨率 ICO）到 \(winIconsDir.path)")
+
+    // 3. Windows 网页欢迎页与 favicon 图标（256×256）
+    let winWebDir = rootDir.appendingPathComponent("windows/src")
+    try FileManager.default.createDirectory(at: winWebDir, withIntermediateDirectories: true)
+    let winWebIconURL = winWebDir.appendingPathComponent("icon.png")
+    try savePNG(resize(masterImage, pixels: 256), to: winWebIconURL)
+    print("已生成 Windows 网页图标 \(winWebIconURL.path) (256×256)")
+}
+
 // MARK: - CLI 入口
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -753,9 +839,15 @@ if args.first == "--candidates" {
 } else if args.first == "--apply", args.count >= 2, let style = MoonStyle(rawValue: args[1].lowercased()) {
     let rootPath = args.count >= 3 ? args[2] : FileManager.default.currentDirectoryPath
     try applyToMacOSAppIcon(style: style, rootDir: URL(fileURLWithPath: rootPath))
+} else if args.first == "--apply-all", args.count >= 2, let style = MoonStyle(rawValue: args[1].lowercased()) {
+    let rootPath = args.count >= 3 ? args[2] : FileManager.default.currentDirectoryPath
+    let rootURL = URL(fileURLWithPath: rootPath)
+    try applyToMacOSAppIcon(style: style, rootDir: rootURL)
+    try applyToDocsAndWindows(style: style, rootDir: rootURL)
 } else {
     fputs("用法：\n", stderr)
     fputs("  swift scripts/generate_moon_icon.swift --candidates <输出目录>\n", stderr)
     fputs("  swift scripts/generate_moon_icon.swift --apply <a|b|c> [仓库根目录]\n", stderr)
+    fputs("  swift scripts/generate_moon_icon.swift --apply-all <a|b|c> [仓库根目录]\n", stderr)
     exit(1)
 }

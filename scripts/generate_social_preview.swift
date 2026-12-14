@@ -6,6 +6,7 @@ import Foundation
 let rootDir = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : FileManager.default.currentDirectoryPath)
 let outURL = rootDir.appendingPathComponent("docs/social-preview.png")
 let iconURL = rootDir.appendingPathComponent("docs/icon.png")
+let fallbackIconURL = rootDir.appendingPathComponent("MarkRead/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png")
 
 let W: CGFloat = 1280
 let H: CGFloat = 640
@@ -26,8 +27,11 @@ rep.size = NSSize(width: W, height: H)
 
 NSGraphicsContext.saveGraphicsState()
 let nsCtx = NSGraphicsContext(bitmapImageRep: rep)!
+nsCtx.imageInterpolation = .high
 NSGraphicsContext.current = nsCtx
 let ctx = nsCtx.cgContext
+ctx.setAllowsAntialiasing(true)
+ctx.setShouldAntialias(true)
 let colorSpace = CGColorSpaceCreateDeviceRGB()
 
 // 1. Deep obsidian editorial gradient canvas
@@ -72,7 +76,7 @@ ctx.strokePath()
 // 2. Left Column: Icon + MarkRead Wordmark + Tagline + Pills
 let leftX: CGFloat = 86
 
-if let iconImg = NSImage(contentsOf: iconURL) {
+if let iconImg = NSImage(contentsOf: iconURL) ?? NSImage(contentsOf: fallbackIconURL) {
     iconImg.draw(
         in: NSRect(x: leftX - 10, y: 396, width: 124, height: 124),
         from: .zero,

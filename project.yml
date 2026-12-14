@@ -1,6 +1,7 @@
 name: MarkRead
 options:
   bundleIdPrefix: com.markread
+  developmentLanguage: en
   deploymentTarget:
     macOS: "13.0"
   xcodeVersion: "16.0"

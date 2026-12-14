@@ -25,8 +25,15 @@ final class AppRouter {
 
     private init() {
         // Parse CLI file arguments if launched via terminal: MarkRead path/to/file.md
-        let args = CommandLine.arguments.dropFirst()
-        for arg in args {
+        let args = Array(CommandLine.arguments.dropFirst())
+        var index = 0
+        while index < args.count {
+            let arg = args[index]
+            if arg == "--preview-lang" || arg == "--preview-appearance" {
+                index += 2
+                continue
+            }
+            index += 1
             guard !arg.hasPrefix("-") else { continue }
             let url = URL(fileURLWithPath: arg).standardizedFileURL
             if FileManager.default.fileExists(atPath: url.path), !initialQueue.contains(url) {
@@ -115,6 +122,29 @@ final class AppRouter {
 let openLog = Logger(subsystem: "com.markread.app", category: "open")
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let args = Array(CommandLine.arguments.dropFirst())
+        if args.contains("--preview-about") {
+            let langArg = Self.argumentValue(after: "--preview-lang", in: args)
+            let langOverride = langArg.flatMap { AppLanguage(rawValue: $0) }
+            let appearanceArg = Self.argumentValue(after: "--preview-appearance", in: args)
+            let appearanceOverride: ColorScheme?
+            switch appearanceArg {
+            case "dark": appearanceOverride = .dark
+            case "light": appearanceOverride = .light
+            default: appearanceOverride = nil
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                AboutPanel.show(languageOverride: langOverride, appearanceOverride: appearanceOverride)
+            }
+        }
+    }
+
+    private static func argumentValue(after flag: String, in args: [String]) -> String? {
+        guard let index = args.firstIndex(of: flag), index + 1 < args.count else { return nil }
+        return args[index + 1]
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard AppRouter.shared.hasUnsavedDocuments else { return .terminateNow }
         let l10n = ReaderPreferences.shared.l10n
@@ -157,6 +187,12 @@ struct MarkReadApp: App {
         .windowToolbarStyle(.unifiedCompact)
         .defaultSize(width: 960, height: 720)
         .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button(l10n.aboutMenu) {
+                    AboutPanel.show()
+                }
+            }
+
             CommandGroup(replacing: .newItem) {
                 NewDocumentButton(title: l10n.newMenu, windowActions: windowActions)
 

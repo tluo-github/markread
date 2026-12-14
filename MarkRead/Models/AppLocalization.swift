@@ -76,6 +76,9 @@ struct L10n {
     }
 
     // Menus & Commands
+    var isChinese: Bool { lang == .zhHans || lang == .zhHant }
+    var appDisplayName: String { isChinese ? "指月" : "MarkRead" }
+    var aboutMenu: String { t("About MarkRead", "关于指月", "關於指月", "MarkRead について", "MarkRead에 관하여") }
     var newMenu: String { t("New", "新建", "新增", "新規", "새로 만들기") }
     var saveMenu: String { t("Save", "保存", "儲存", "保存", "저장") }
     var saveAsMenu: String { t("Save As…", "另存为…", "另存新檔…", "別名で保存…", "다른 이름으로 저장…") }
@@ -225,4 +228,77 @@ struct L10n {
     var cancelButton: String { t("Cancel", "取消", "取消", "キャンセル", "취소") }
     var saveErrorTitle: String { t("Unable to Save File", "无法保存文件", "無法儲存檔案", "ファイルを保存できません", "파일을 저장할 수 없음") }
     var okButton: String { t("OK", "好", "好", "OK", "확인") }
+
+    // About Panel
+    func aboutVersion(short: String, build: String) -> String {
+        switch lang {
+        case .zhHans, .zhHant:
+            return build.isEmpty ? "版本 \(short)" : "版本 \(short)（\(build)）"
+        case .ja:
+            return build.isEmpty ? "バージョン \(short)" : "バージョン \(short) (\(build))"
+        case .ko:
+            return build.isEmpty ? "버전 \(short)" : "버전 \(short) (\(build))"
+        default:
+            return build.isEmpty ? "Version \(short)" : "Version \(short) (\(build))"
+        }
+    }
+
+    /// 中文界面展示的两句经文（不写经名）；非中文界面不放经文
+    var aboutScriptureLines: [String] {
+        switch lang {
+        case .zhHans:
+            return [
+                "如人以手，指月示人；",
+                "彼人因指，当应看月。"
+            ]
+        case .zhHant:
+            return [
+                "如人以手，指月示人；",
+                "彼人因指，當應看月。"
+            ]
+        default:
+            return []
+        }
+    }
+
+    /// 含义说明：中文两行大白话；非中文用英文一句话含义
+    var aboutMeaningLines: [String] {
+        switch lang {
+        case .zhHans:
+            return [
+                "Markdown 的符号是指，读到的内容是月。",
+                "指月让你不看符号、只看内容，安安静静把文章读完。"
+            ]
+        case .zhHant:
+            return [
+                "Markdown 的符號是指，讀到的內容是月。",
+                "指月讓你不看符號、只看內容，安安靜靜把文章讀完。"
+            ]
+        default:
+            return ["Look past the Markdown syntax and read quietly."]
+        }
+    }
+
+    var aboutTagline: String {
+        switch lang {
+        case .zhHans:
+            return "免费、离线、极简的 macOS Markdown 阅读器"
+        case .zhHant:
+            return "免費、離線、極簡的 macOS Markdown 閱讀器"
+        default:
+            return "Free & offline local Markdown reader for macOS"
+        }
+    }
+
+    /// 底部家族行，仅在中文界面显示
+    var aboutFamilyLine: String? {
+        switch lang {
+        case .zhHans:
+            return "海印家族：海印 · 微信流 · 知量 · 指月 · 总持（筹备中）"
+        case .zhHant:
+            return "海印家族：海印 · 微信流 · 知量 · 指月 · 總持（籌備中）"
+        default:
+            return nil
+        }
+    }
 }

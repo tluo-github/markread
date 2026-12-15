@@ -9,15 +9,16 @@
   const invoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
   const listen = (event, handler) => window.__TAURI__.event.listen(event, handler);
 
+  // 保留原 markread.* 键名（与 bundle id 一样沿用旧值），避免老用户升级后丢失主题、字号、语言等偏好设置
   const prefs = {
-    theme: localStorage.getItem("zhiyue.theme") || "github-auto",
-    fontSize: parseInt(localStorage.getItem("zhiyue.fontSize") || "16", 10) || 16,
+    theme: localStorage.getItem("markread.theme") || "github-auto",
+    fontSize: parseInt(localStorage.getItem("markread.fontSize") || "16", 10) || 16,
     pageWidth: (() => {
-      const saved = localStorage.getItem("zhiyue.pageWidth");
+      const saved = localStorage.getItem("markread.pageWidth");
       return saved !== null ? parseInt(saved, 10) : 860;
     })(),
-    showFrontMatter: localStorage.getItem("zhiyue.showFrontMatter") === "true",
-    language: localStorage.getItem("zhiyue.language") || "system",
+    showFrontMatter: localStorage.getItem("markread.showFrontMatter") === "true",
+    language: localStorage.getItem("markread.language") || "system",
   };
 
   let currentDoc = {
@@ -67,11 +68,11 @@
   }
 
   function savePrefs() {
-    localStorage.setItem("zhiyue.theme", prefs.theme);
-    localStorage.setItem("zhiyue.fontSize", String(prefs.fontSize));
-    localStorage.setItem("zhiyue.pageWidth", String(prefs.pageWidth));
-    localStorage.setItem("zhiyue.showFrontMatter", String(prefs.showFrontMatter));
-    localStorage.setItem("zhiyue.language", prefs.language);
+    localStorage.setItem("markread.theme", prefs.theme);
+    localStorage.setItem("markread.fontSize", String(prefs.fontSize));
+    localStorage.setItem("markread.pageWidth", String(prefs.pageWidth));
+    localStorage.setItem("markread.showFrontMatter", String(prefs.showFrontMatter));
+    localStorage.setItem("markread.language", prefs.language);
   }
 
   function applyI18nUI() {

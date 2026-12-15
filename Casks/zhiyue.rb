@@ -1,9 +1,9 @@
 cask "zhiyue" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.1.6"
-  sha256 arm:   "0da8b945fecb5af114b96da4d45069c6897aea220db44a028c18eacfee8f2267",
-         intel: "fa1bd73809ec3bc822d7c1f424ec25cb173d1ec71ea10380297f38dc76a894c8"
+  version "0.2.0"
+  sha256 arm:   "aa19640f2a1db20778f94b794a2f1a3ab286bb4effe0eee31e965c9b026ccf39",
+         intel: "b5cbb1ddd1d60e58fe9fc3e4ba3eebb125e14c7232fabeef9b2b623752c60786"
 
   url "https://github.com/tluo-github/zhiyue/releases/download/v#{version}/Zhiyue-#{version}-#{arch}.zip"
   name "Zhiyue"

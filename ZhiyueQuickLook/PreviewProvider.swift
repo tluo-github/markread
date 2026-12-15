@@ -4,7 +4,7 @@ import Quartz
 import UniformTypeIdentifiers
 
 final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
-    private static let rendererQueue = DispatchQueue(label: "com.markread.quicklook.js")
+    private static let rendererQueue = DispatchQueue(label: "com.zhiyue.quicklook.js")
     private static var cachedContext: JSContext?
     private static var cachedCSS: String = ""
 

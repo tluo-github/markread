@@ -164,7 +164,7 @@
     return "en";
   }
 
-  global.MarkReadI18n = {
+  global.ZhiyueI18n = {
     resolve(choice) {
       if (!choice || choice === "system") return resolveSystemLocale();
       return DICT[choice] ? choice : "en";

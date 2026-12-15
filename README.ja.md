@@ -1,17 +1,17 @@
-<img src="docs/icon.png" width="96" alt="MarkRead アイコン">
+<img src="docs/icon.png" width="96" alt="Zhiyue アイコン">
 
-# MarkRead
+# Zhiyue
 
 **Typora のタイポグラフィ美学にインスパイアされた、無料・完全オフラインの macOS / Windows 向けミニマル Markdown リーダー。**
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語 | [한국어](README.ko.md)
 
-MarkRead は、ローカルの Markdown ドキュメントを快適に読むことだけに特化したリーダーです。アカウント登録不要・サブスクリプション不要・ネットワーク通信ゼロで、美しい組版、オフライン Highlight.js シンタックスハイライト、OS ネイティブな操作性を提供します。
+Zhiyue は、ローカルの Markdown ドキュメントを快適に読むことだけに特化したリーダーです。アカウント登録不要・サブスクリプション不要・ネットワーク通信ゼロで、美しい組版、オフライン Highlight.js シンタックスハイライト、OS ネイティブな操作性を提供します。
 
 ## 主な機能
 
 - **ネイティブ＆超軽量**：macOS は純粋な SwiftUI + WebKit（約 2.5 MB）、Windows は Tauri v2 + WebView2（インストーラー約 2.2 MB）。高速起動・完全オフライン動作
-- **Finder クイックルック対応（macOS）**：`MarkReadQuickLook` 拡張を内蔵。Finder で `.md` ファイルを選んでスペースキーを押すだけで、整形＆ハイライト済みプレビューを瞬時に表示
+- **Finder クイックルック対応（macOS）**：`ZhiyueQuickLook` 拡張を内蔵。Finder で `.md` ファイルを選んでスペースキーを押すだけで、整形＆ハイライト済みプレビューを瞬時に表示
 - **5 種類の Typora 風テーマ**：**GitHub（自動ライト/ダーク）**、**GitHub Light**、**Night**、**Newsprint**、**Vue**。ウィンドウタイトルバーと自然に調和
 - **オフライン Highlight.js シンタックスハイライト**：35 以上の言語をオフライン内蔵。言語ラベル表示＆ワンクリックコピーに対応
 - **豊富な Markdown 表現**：GFM テーブル、チェックボックス付きタスクリスト、打ち消し線、GitHub / Obsidian 形式の Callout カード（`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION`）、`==ハイライト==`、YAML Front Matter の表示切替、相対パス画像（クリックでライトボックス拡大表示）、相対 `.md` リンク遷移
@@ -26,20 +26,20 @@ MarkRead は、ローカルの Markdown ドキュメントを快適に読むこ�
 Apple Developer ID で署名・Apple 公証済みのため、インストール後すぐに起動できます：
 
 ```bash
-brew tap tluo-github/markread https://github.com/tluo-github/markread
-brew install --cask markread
+brew tap tluo-github/zhiyue https://github.com/tluo-github/zhiyue
+brew install --cask zhiyue
 ```
 
-アップデート：`brew upgrade --cask markread` · アンインストール：`brew uninstall --cask markread`
+アップデート：`brew upgrade --cask zhiyue` · アンインストール：`brew uninstall --cask zhiyue`
 
 ### 直接ダウンロード（macOS & Windows）
 
-[GitHub Releases](https://github.com/tluo-github/markread/releases/latest) からダウンロード：
+[GitHub Releases](https://github.com/tluo-github/zhiyue/releases/latest) からダウンロード：
 
-- **macOS (Apple Silicon)**：`MarkRead-<version>-arm64.dmg`
-- **macOS (Intel)**：`MarkRead-<version>-x86_64.dmg`
-- **Windows インストーラー**（`.md` 関連付け自動登録・管理者権限不要）：`MarkRead_<version>_x64-setup.exe` または `.msi`
-- **Windows ポータブル版**（インストール不要の単一 EXE）：`MarkRead-portable-x64.exe`
+- **macOS (Apple Silicon)**：`Zhiyue-<version>-arm64.dmg`
+- **macOS (Intel)**：`Zhiyue-<version>-x86_64.dmg`
+- **Windows インストーラー**（`.md` 関連付け自動登録・管理者権限不要）：`Zhiyue_<version>_x64-setup.exe` または `.msi`
+- **Windows ポータブル版**（インストール不要の単一 EXE）：`Zhiyue-portable-x64.exe`
 
 ## ショートカット
 
@@ -61,7 +61,7 @@ brew install --cask markread
 ## アーキテクチャ
 
 - `shared/web/`：macOS と Windows で 100% 共有されるオフライン描画エンジン（`markdown-it`、`Highlight.js`、`themes.css`、`renderer.js`）
-- `MarkRead/` & `MarkReadQuickLook/`：ネイティブ macOS SwiftUI アプリ＆Finder Quick Look 拡張
+- `Zhiyue/` & `ZhiyueQuickLook/`：ネイティブ macOS SwiftUI アプリ＆Finder Quick Look 拡張
 - `windows/`：Tauri v2（Rust + WebView2）ベースの軽量 Windows アプリ
 - `.github/workflows/build-windows.yml`：GitHub Actions による Windows NSIS / MSI / ポータブル EXE 自動ビルド
 

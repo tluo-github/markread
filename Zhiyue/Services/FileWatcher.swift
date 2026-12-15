@@ -5,7 +5,7 @@ import Foundation
 final class FileWatcher {
     private let url: URL
     private let onChange: () -> Void
-    private let queue = DispatchQueue(label: "com.markread.filewatcher", qos: .utility)
+    private let queue = DispatchQueue(label: "com.zhiyue.filewatcher", qos: .utility)
 
     private var fileDescriptor: Int32 = -1
     private var source: DispatchSourceFileSystemObject?

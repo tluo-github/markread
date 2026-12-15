@@ -1,12 +1,12 @@
 [package]
-name = "markread"
+name = "zhiyue"
 version = "0.1.6"
-description = "MarkRead — Minimal, free & offline Markdown reader inspired by Typora"
-authors = ["MarkRead"]
+description = "Zhiyue — Minimal, free & offline Markdown reader inspired by Typora"
+authors = ["Zhiyue"]
 edition = "2021"
 
 [lib]
-name = "markread_lib"
+name = "zhiyue_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

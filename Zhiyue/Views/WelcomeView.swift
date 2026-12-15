@@ -15,7 +15,7 @@ struct WelcomeView: View {
                 .foregroundStyle(.secondary)
 
             VStack(spacing: 6) {
-                Text("MarkRead")
+                Text(l10n.appDisplayName)
                     .font(.system(size: 26, weight: .semibold, design: .default))
                     .tracking(-0.4)
 

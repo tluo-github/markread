@@ -93,6 +93,7 @@ final class ReaderPreferences: ObservableObject {
 
     private let defaults = UserDefaults.standard
 
+    // 保留原 markread.* 键名（与 bundle id 一样沿用旧值），避免老用户升级后丢失主题、字号、语言等偏好设置
     @Published var theme: ReaderTheme {
         didSet { defaults.set(theme.rawValue, forKey: "markread.theme") }
     }

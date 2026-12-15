@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// 「关于指月 / About MarkRead」窗口
+/// 「关于指月 / About Zhiyue」窗口
 /// 版式参照海印 AboutPanel：图标 64pt → 名字 → 版本 → 40pt 细线 → 经文（仅中文，楷体）→ 含义 → 底部定位与家族行（仅中文）。
 enum AboutPanel {
     private static var window: NSWindow?

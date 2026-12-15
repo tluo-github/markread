@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>MarkRead</string>
+	<string>Zhiyue</string>
 	<key>LSHasLocalizedDisplayName</key>
 	<true/>
 	<key>CFBundleDocumentTypes</key>
@@ -47,7 +47,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>MarkRead — Free &amp; Offline Local Markdown Reader</string>
+	<string>Zhiyue — Free &amp; Offline Local Markdown Reader</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>UTImportedTypeDeclarations</key>

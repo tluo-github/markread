@@ -4,7 +4,7 @@ import Foundation
 final class MarkdownDocumentState: ObservableObject {
     @Published var fileURL: URL?
     @Published var content: String = ""
-    @Published var title: String = "MarkRead"
+    @Published var title: String = "Zhiyue"
     @Published var headings: [TOCItem] = []
     @Published var activeHeadingID: String?
     @Published var wordCount: Int = 0

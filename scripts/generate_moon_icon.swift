@@ -1,8 +1,8 @@
 #!/usr/bin/env swift
-// 指月（MarkRead）白底柔光弯月图标生成脚本（参考海印白底圆角方块 + 柔光多彩渐变风格）
+// 指月（Zhiyue）白底柔光弯月图标生成脚本（参考海印白底圆角方块 + 柔光多彩渐变风格）
 // 用法：
 //   1. 生成 3 个 1024 候选与并排对比图：
-//      swift scripts/generate_moon_icon.swift --candidates ~/Documents/海印/markread/shots/T62
+//      swift scripts/generate_moon_icon.swift --candidates ~/Documents/海印/zhiyue/shots/T62
 //   2. 仅替换 macOS AppIcon 全部尺寸：
 //      swift scripts/generate_moon_icon.swift --apply b [仓库根目录]
 //   3. 一次性替换全仓库全部图标（macOS AppIcon + docs/icon.png + Windows Tauri 图标与网页图标）：
@@ -526,7 +526,7 @@ func renderCompareSheet(candidates: [(MoonStyle, NSImage)], outURL: URL) throws 
 
     // 顶部标题
     drawCenteredText(
-        "指月（MarkRead）白底弯月图标 · 3 个候选与海印对比",
+        "指月（Zhiyue）白底弯月图标 · 3 个候选与海印对比",
         at: CGPoint(x: CGFloat(width) / 2, y: CGFloat(height) - 52),
         font: NSFont.systemFont(ofSize: 28, weight: .semibold),
         color: NSColor(calibratedRed: 0.12, green: 0.13, blue: 0.16, alpha: 1.0)
@@ -690,7 +690,7 @@ func renderCompareSheet(candidates: [(MoonStyle, NSImage)], outURL: URL) throws 
 }
 
 func applyToMacOSAppIcon(style: MoonStyle, rootDir: URL) throws {
-    let iconsetDir = rootDir.appendingPathComponent("MarkRead/Assets.xcassets/AppIcon.appiconset")
+    let iconsetDir = rootDir.appendingPathComponent("Zhiyue/Assets.xcassets/AppIcon.appiconset")
     let masterRep = renderIcon(style: style)
     let masterImage = NSImage(size: NSSize(width: canvasSize, height: canvasSize))
     masterImage.addRepresentation(masterRep)
@@ -818,7 +818,7 @@ func applyToDocsAndWindows(style: MoonStyle, rootDir: URL) throws {
 
 let args = Array(CommandLine.arguments.dropFirst())
 if args.first == "--candidates" {
-    let rawOut = args.count > 1 ? args[1] : "~/Documents/海印/markread/shots/T62"
+    let rawOut = args.count > 1 ? args[1] : "~/Documents/海印/zhiyue/shots/T62"
     let outDir = URL(fileURLWithPath: NSString(string: rawOut).expandingTildeInPath)
     try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 

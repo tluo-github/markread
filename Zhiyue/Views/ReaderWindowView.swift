@@ -2,7 +2,8 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct WindowActions {
+struct WindowActions: Equatable {
+    let windowID: UUID
     let newDocument: () -> Void
     let save: () -> Void
     let saveAs: () -> Void
@@ -21,6 +22,14 @@ struct WindowActions {
     let hasFileURL: Bool
     let isEditable: Bool
     let isEditing: Bool
+
+    static func == (lhs: WindowActions, rhs: WindowActions) -> Bool {
+        lhs.windowID == rhs.windowID
+            && lhs.hasDocument == rhs.hasDocument
+            && lhs.hasFileURL == rhs.hasFileURL
+            && lhs.isEditable == rhs.isEditable
+            && lhs.isEditing == rhs.isEditing
+    }
 }
 
 /// Weak handle to the NSWindow hosting a reader view.
@@ -61,9 +70,15 @@ private struct WindowChromeSync: NSViewRepresentable {
         guard let window else { return }
         windowRef.window = window
         windowRef.closeGuard.install(on: window)
-        window.titlebarAppearsTransparent = true
-        window.backgroundColor = backgroundColor
-        window.isDocumentEdited = isDocumentEdited
+        if !window.titlebarAppearsTransparent {
+            window.titlebarAppearsTransparent = true
+        }
+        if window.backgroundColor != backgroundColor {
+            window.backgroundColor = backgroundColor
+        }
+        if window.isDocumentEdited != isDocumentEdited {
+            window.isDocumentEdited = isDocumentEdited
+        }
     }
 }
 
@@ -327,6 +342,7 @@ struct ReaderWindowView: View {
         .focusedSceneValue(
             \.windowActions,
             WindowActions(
+                windowID: windowID,
                 newDocument: startNewDocument,
                 save: { save() },
                 saveAs: { save(choosingLocation: true) },

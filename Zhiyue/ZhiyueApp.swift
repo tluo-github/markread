@@ -170,10 +170,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct ZhiyueApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @FocusedValue(\.windowActions) private var windowActions
-
-    @ObservedObject private var preferences = ReaderPreferences.shared
-    private var l10n: L10n { preferences.l10n }
 
     var body: some Scene {
         WindowGroup(id: "reader", for: WindowPayload.self) { $payload in
@@ -187,174 +183,186 @@ struct ZhiyueApp: App {
         .windowToolbarStyle(.unifiedCompact)
         .defaultSize(width: 960, height: 720)
         .commands {
-            CommandGroup(replacing: .appInfo) {
-                Button(l10n.aboutMenu) {
-                    AboutPanel.show()
-                }
+            ZhiyueCommands()
+        }
+    }
+}
+
+/// 把菜单命令独立出来，避免 @FocusedValue 和偏好设置变化时重建整个 App 的 Scene，
+/// 防止打开“编辑”等系统菜单时触发菜单反复重建、宽度闪烁。
+private struct ZhiyueCommands: Commands {
+    @FocusedValue(\.windowActions) private var windowActions
+    @ObservedObject private var preferences = ReaderPreferences.shared
+    private var l10n: L10n { preferences.l10n }
+
+    var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button(l10n.aboutMenu) {
+                AboutPanel.show()
+            }
+        }
+
+        CommandGroup(replacing: .newItem) {
+            NewDocumentButton(title: l10n.newMenu, windowActions: windowActions)
+
+            Button(l10n.openMenu) {
+                windowActions?.openFile()
+            }
+            .keyboardShortcut("o", modifiers: .command)
+
+            Button(l10n.openShowcaseMenu) {
+                windowActions?.openSample()
             }
 
-            CommandGroup(replacing: .newItem) {
-                NewDocumentButton(title: l10n.newMenu, windowActions: windowActions)
+            Divider()
 
-                Button(l10n.openMenu) {
-                    windowActions?.openFile()
-                }
-                .keyboardShortcut("o", modifiers: .command)
-
-                Button(l10n.openShowcaseMenu) {
-                    windowActions?.openSample()
-                }
-
-                Divider()
-
-                Button(l10n.saveMenu) {
-                    windowActions?.save()
-                }
-                .keyboardShortcut("s", modifiers: .command)
-                .disabled(!(windowActions?.isEditable ?? false))
-
-                Button(l10n.saveAsMenu) {
-                    windowActions?.saveAs()
-                }
-                .keyboardShortcut("s", modifiers: [.command, .shift])
-                .disabled(!(windowActions?.isEditable ?? false))
-
-                Divider()
-
-                Button(l10n.reloadFile) {
-                    windowActions?.reload()
-                }
-                .keyboardShortcut("r", modifiers: .command)
-                .disabled(!(windowActions?.hasDocument ?? false))
-
-                Button(l10n.revealInFinder) {
-                    windowActions?.revealInFinder()
-                }
-                .keyboardShortcut("r", modifiers: [.command, .shift])
-                .disabled(!(windowActions?.hasFileURL ?? false))
-
-                Divider()
-
-                Button(l10n.exportPDF) {
-                    windowActions?.exportPDF()
-                }
-                .keyboardShortcut("p", modifiers: [.command, .shift])
-                .disabled(!(windowActions?.hasDocument ?? false))
-
-                Button(l10n.exportHTML) {
-                    windowActions?.exportHTML()
-                }
-                .keyboardShortcut("e", modifiers: [.command, .shift])
-                .disabled(!(windowActions?.hasDocument ?? false))
+            Button(l10n.saveMenu) {
+                windowActions?.save()
             }
+            .keyboardShortcut("s", modifiers: .command)
+            .disabled(!(windowActions?.isEditable ?? false))
 
-            CommandGroup(after: .textEditing) {
-                Divider()
-
-                Button(l10n.findMenu) {
-                    windowActions?.showFind()
-                }
-                .keyboardShortcut("f", modifiers: .command)
-                .disabled(!(windowActions?.hasDocument ?? false))
-
-                Button(l10n.findNext) {
-                    windowActions?.findNext()
-                }
-                .keyboardShortcut("g", modifiers: .command)
-                .disabled(!(windowActions?.hasDocument ?? false))
-
-                Button(l10n.findPrevious) {
-                    windowActions?.findPrev()
-                }
-                .keyboardShortcut("g", modifiers: [.command, .shift])
-                .disabled(!(windowActions?.hasDocument ?? false))
+            Button(l10n.saveAsMenu) {
+                windowActions?.saveAs()
             }
+            .keyboardShortcut("s", modifiers: [.command, .shift])
+            .disabled(!(windowActions?.isEditable ?? false))
 
-            CommandMenu(l10n.viewMenu) {
-                Button {
-                    windowActions?.toggleEditing()
-                } label: {
-                    if windowActions?.isEditing == true {
-                        Label(l10n.editModeMenu, systemImage: "checkmark")
-                    } else {
-                        Text(l10n.editModeMenu)
-                    }
+            Divider()
+
+            Button(l10n.reloadFile) {
+                windowActions?.reload()
+            }
+            .keyboardShortcut("r", modifiers: .command)
+            .disabled(!(windowActions?.hasDocument ?? false))
+
+            Button(l10n.revealInFinder) {
+                windowActions?.revealInFinder()
+            }
+            .keyboardShortcut("r", modifiers: [.command, .shift])
+            .disabled(!(windowActions?.hasFileURL ?? false))
+
+            Divider()
+
+            Button(l10n.exportPDF) {
+                windowActions?.exportPDF()
+            }
+            .keyboardShortcut("p", modifiers: [.command, .shift])
+            .disabled(!(windowActions?.hasDocument ?? false))
+
+            Button(l10n.exportHTML) {
+                windowActions?.exportHTML()
+            }
+            .keyboardShortcut("e", modifiers: [.command, .shift])
+            .disabled(!(windowActions?.hasDocument ?? false))
+        }
+
+        CommandGroup(after: .textEditing) {
+            Divider()
+
+            Button(l10n.findMenu) {
+                windowActions?.showFind()
+            }
+            .keyboardShortcut("f", modifiers: .command)
+            .disabled(!(windowActions?.hasDocument ?? false))
+
+            Button(l10n.findNext) {
+                windowActions?.findNext()
+            }
+            .keyboardShortcut("g", modifiers: .command)
+            .disabled(!(windowActions?.hasDocument ?? false))
+
+            Button(l10n.findPrevious) {
+                windowActions?.findPrev()
+            }
+            .keyboardShortcut("g", modifiers: [.command, .shift])
+            .disabled(!(windowActions?.hasDocument ?? false))
+        }
+
+        CommandMenu(l10n.viewMenu) {
+            Button {
+                windowActions?.toggleEditing()
+            } label: {
+                if windowActions?.isEditing == true {
+                    Label(l10n.editModeMenu, systemImage: "checkmark")
+                } else {
+                    Text(l10n.editModeMenu)
                 }
-                .keyboardShortcut("e", modifiers: .command)
-                .disabled(!(windowActions?.isEditable ?? false))
+            }
+            .keyboardShortcut("e", modifiers: .command)
+            .disabled(!(windowActions?.isEditable ?? false))
 
-                Button(l10n.toggleOutline) {
-                    windowActions?.toggleSidebar()
-                }
-                .keyboardShortcut("o", modifiers: [.command, .shift])
-                .disabled(!(windowActions?.hasDocument ?? false))
+            Button(l10n.toggleOutline) {
+                windowActions?.toggleSidebar()
+            }
+            .keyboardShortcut("o", modifiers: [.command, .shift])
+            .disabled(!(windowActions?.hasDocument ?? false))
 
-                Button(preferences.showFrontMatter ? l10n.hideFrontMatter : l10n.showFrontMatter) {
-                    preferences.showFrontMatter.toggle()
-                }
-                .keyboardShortcut("m", modifiers: [.command, .shift])
+            Button(preferences.showFrontMatter ? l10n.hideFrontMatter : l10n.showFrontMatter) {
+                preferences.showFrontMatter.toggle()
+            }
+            .keyboardShortcut("m", modifiers: [.command, .shift])
 
-                Divider()
+            Divider()
 
-                Menu(l10n.themeMenu) {
-                    ForEach(ReaderTheme.allCases) { theme in
-                        Button {
-                            preferences.theme = theme
-                        } label: {
-                            if preferences.theme == theme {
-                                Label(l10n.themeName(theme), systemImage: "checkmark")
-                            } else {
-                                Text(l10n.themeName(theme))
-                            }
+            Menu(l10n.themeMenu) {
+                ForEach(ReaderTheme.allCases) { theme in
+                    Button {
+                        preferences.theme = theme
+                    } label: {
+                        if preferences.theme == theme {
+                            Label(l10n.themeName(theme), systemImage: "checkmark")
+                        } else {
+                            Text(l10n.themeName(theme))
                         }
                     }
                 }
-
-                Menu(l10n.pageWidthMenu) {
-                    ForEach(PageWidth.allCases) { width in
-                        Button {
-                            preferences.pageWidth = width
-                        } label: {
-                            if preferences.pageWidth == width {
-                                Label(l10n.pageWidthName(width), systemImage: "checkmark")
-                            } else {
-                                Text(l10n.pageWidthName(width))
-                            }
-                        }
-                    }
-                }
-
-                Menu(l10n.languageMenu) {
-                    ForEach(AppLanguage.allCases) { lang in
-                        Button {
-                            preferences.language = lang
-                        } label: {
-                            if preferences.language == lang {
-                                Label(lang.nativeName, systemImage: "checkmark")
-                            } else {
-                                Text(lang.nativeName)
-                            }
-                        }
-                    }
-                }
-
-                Divider()
-
-                Button(l10n.zoomIn) {
-                    preferences.zoomIn()
-                }
-                .keyboardShortcut("+", modifiers: .command)
-
-                Button(l10n.zoomOut) {
-                    preferences.zoomOut()
-                }
-                .keyboardShortcut("-", modifiers: .command)
-
-                Button(l10n.actualSize) {
-                    preferences.resetZoom()
-                }
-                .keyboardShortcut("0", modifiers: .command)
             }
+
+            Menu(l10n.pageWidthMenu) {
+                ForEach(PageWidth.allCases) { width in
+                    Button {
+                        preferences.pageWidth = width
+                    } label: {
+                        if preferences.pageWidth == width {
+                            Label(l10n.pageWidthName(width), systemImage: "checkmark")
+                        } else {
+                            Text(l10n.pageWidthName(width))
+                        }
+                    }
+                }
+            }
+
+            Menu(l10n.languageMenu) {
+                ForEach(AppLanguage.allCases) { lang in
+                    Button {
+                        preferences.language = lang
+                    } label: {
+                        if preferences.language == lang {
+                            Label(lang.nativeName, systemImage: "checkmark")
+                        } else {
+                            Text(lang.nativeName)
+                        }
+                    }
+                }
+            }
+
+            Divider()
+
+            Button(l10n.zoomIn) {
+                preferences.zoomIn()
+            }
+            .keyboardShortcut("+", modifiers: .command)
+
+            Button(l10n.zoomOut) {
+                preferences.zoomOut()
+            }
+            .keyboardShortcut("-", modifiers: .command)
+
+            Button(l10n.actualSize) {
+                preferences.resetZoom()
+            }
+            .keyboardShortcut("0", modifiers: .command)
         }
     }
 }

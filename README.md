@@ -1,17 +1,17 @@
-<img src="docs/icon.png" width="96" alt="MarkRead icon">
+<img src="docs/icon.png" width="96" alt="Zhiyue icon">
 
-# MarkRead
+# Zhiyue
 
 **A minimal, free & offline Markdown reader for macOS and Windows, inspired by Typora's typography aesthetics.**
 
 English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-MarkRead focuses purely on comfortable, distraction-free local Markdown reading — no account, no subscription, no network requests. Everything renders locally on your machine with crisp typography, offline Highlight.js syntax highlighting, and native OS integration.
+Zhiyue focuses purely on comfortable, distraction-free local Markdown reading — no account, no subscription, no network requests. Everything renders locally on your machine with crisp typography, offline Highlight.js syntax highlighting, and native OS integration.
 
 ## Features
 
 - **Native & Lightweight**: Pure SwiftUI + WebKit on macOS (~2.5 MB) and Tauri v2 + WebView2 on Windows (~2.2 MB installer), with instant launch and zero network access
-- **Finder Quick Look (macOS)**: Built-in `MarkReadQuickLook` extension — press Spacebar on any `.md` file in Finder for an instant formatted preview with syntax highlighting
+- **Finder Quick Look (macOS)**: Built-in `ZhiyueQuickLook` extension — press Spacebar on any `.md` file in Finder for an instant formatted preview with syntax highlighting
 - **5 Typora-Inspired Themes**: **GitHub (Auto Light/Dark)**, **GitHub Light**, **Night**, **Newsprint**, and **Vue** — with seamless window chrome and custom scrollbars
 - **Offline Highlight.js Syntax Highlighting**: 35+ languages bundled offline with language badge and one-click code copy
 - **Rich Markdown Rendering**: GFM tables, custom checkboxes for task lists, strikethrough, GitHub/Obsidian Callout alerts (`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION`), `==text highlight==`, YAML Front Matter toggle, local relative images with click-to-zoom lightbox, and relative `.md` link navigation
@@ -26,20 +26,20 @@ MarkRead focuses purely on comfortable, distraction-free local Markdown reading 
 Signed with Apple Developer ID and notarized by Apple:
 
 ```bash
-brew tap tluo-github/markread https://github.com/tluo-github/markread
-brew install --cask markread
+brew tap tluo-github/zhiyue https://github.com/tluo-github/zhiyue
+brew install --cask zhiyue
 ```
 
-Upgrade with `brew upgrade --cask markread`, remove with `brew uninstall --cask markread`.
+Upgrade with `brew upgrade --cask zhiyue`, remove with `brew uninstall --cask zhiyue`.
 
 ### Direct Download (macOS & Windows)
 
-Download from [GitHub Releases](https://github.com/tluo-github/markread/releases/latest):
+Download from [GitHub Releases](https://github.com/tluo-github/zhiyue/releases/latest):
 
-- **macOS (Apple Silicon)**: `MarkRead-<version>-arm64.dmg`
-- **macOS (Intel)**: `MarkRead-<version>-x86_64.dmg`
-- **Windows Installer** (auto-registers `.md` file association, no admin required): `MarkRead_<version>_x64-setup.exe` or `.msi`
-- **Windows Portable** (single-file, no installation): `MarkRead-portable-x64.exe`
+- **macOS (Apple Silicon)**: `Zhiyue-<version>-arm64.dmg`
+- **macOS (Intel)**: `Zhiyue-<version>-x86_64.dmg`
+- **Windows Installer** (auto-registers `.md` file association, no admin required): `Zhiyue_<version>_x64-setup.exe` or `.msi`
+- **Windows Portable** (single-file, no installation): `Zhiyue-portable-x64.exe`
 
 ## Shortcuts
 
@@ -61,7 +61,7 @@ Download from [GitHub Releases](https://github.com/tluo-github/markread/releases
 ## Architecture
 
 - `shared/web/`: Single-source offline rendering engine (`markdown-it`, `Highlight.js`, `themes.css`, `renderer.js`) shared 100% by macOS and Windows
-- `MarkRead/` & `MarkReadQuickLook/`: Native macOS SwiftUI app + Finder Quick Look extension
+- `Zhiyue/` & `ZhiyueQuickLook/`: Native macOS SwiftUI app + Finder Quick Look extension
 - `windows/`: Lightweight Windows Tauri v2 (Rust + WebView2) app
 - `.github/workflows/build-windows.yml`: Automated Windows NSIS / MSI / Portable `.exe` builds via GitHub Actions
 

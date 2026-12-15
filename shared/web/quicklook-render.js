@@ -63,7 +63,7 @@
   };
 
   function taskListPlugin(mdInstance) {
-    mdInstance.core.ruler.after("inline", "markread_task_lists", function (state) {
+    mdInstance.core.ruler.after("inline", "zhiyue_task_lists", function (state) {
       var tokens = state.tokens;
       var listStack = [];
 
@@ -114,7 +114,7 @@
   }
 
   function calloutPlugin(mdInstance) {
-    mdInstance.core.ruler.after("inline", "markread_callouts", function (state) {
+    mdInstance.core.ruler.after("inline", "zhiyue_callouts", function (state) {
       var tokens = state.tokens;
       for (var i = 0; i < tokens.length; i++) {
         if (tokens[i].type !== "blockquote_open") continue;
@@ -292,7 +292,7 @@
       '  <meta charset="UTF-8" />\n' +
       '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
       "  <title>" +
-      escapeHtml(docTitle || "MarkRead Preview") +
+      escapeHtml(docTitle || "Zhiyue Preview") +
       "</title>\n  <style>\n" +
       cssText +
       "\n" +

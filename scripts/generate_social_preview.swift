@@ -6,7 +6,7 @@ import Foundation
 let rootDir = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : FileManager.default.currentDirectoryPath)
 let outURL = rootDir.appendingPathComponent("docs/social-preview.png")
 let iconURL = rootDir.appendingPathComponent("docs/icon.png")
-let fallbackIconURL = rootDir.appendingPathComponent("MarkRead/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png")
+let fallbackIconURL = rootDir.appendingPathComponent("Zhiyue/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png")
 
 let W: CGFloat = 1280
 let H: CGFloat = 640
@@ -73,7 +73,7 @@ ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.06))
 ctx.setLineWidth(1.5)
 ctx.strokePath()
 
-// 2. Left Column: Icon + MarkRead Wordmark + Tagline + Pills
+// 2. Left Column: Icon + Zhiyue Wordmark + Tagline + Pills
 let leftX: CGFloat = 86
 
 if let iconImg = NSImage(contentsOf: iconURL) ?? NSImage(contentsOf: fallbackIconURL) {
@@ -95,7 +95,7 @@ func drawText(_ string: String, x: CGFloat, y: CGFloat, font: NSFont, color: NSC
 }
 
 drawText(
-    "MarkRead",
+    "Zhiyue",
     x: leftX,
     y: 306,
     font: NSFont.systemFont(ofSize: 64, weight: .bold),
@@ -264,7 +264,7 @@ func drawCodeLine(_ tokens: [(String, NSColor)], y: CGFloat) {
     }
 }
 
-drawCodeLine([("struct ", kw), ("MarkRead", ty), (": ", pl), ("Reader", ty), (" {", pl)], y: codeRect.maxY - 62)
+drawCodeLine([("struct ", kw), ("Zhiyue", ty), (": ", pl), ("Reader", ty), (" {", pl)], y: codeRect.maxY - 62)
 drawCodeLine([("    let ", kw), ("themes ", pl), ("= [", pl), ("\"Night\"", st), (", ", pl), ("\"Newsprint\"", st), ("]", pl)], y: codeRect.maxY - 88)
 drawCodeLine([("    let ", kw), ("offline ", pl), ("= ", pl), ("true", NSColor(calibratedRed: 0.475, green: 0.753, blue: 1.0, alpha: 1.0))], y: codeRect.maxY - 114)
 drawCodeLine([("    // Zero network, zero account", cm)], y: codeRect.maxY - 140)

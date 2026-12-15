@@ -2,27 +2,27 @@
   "use strict";
 
   const isWindows = /Windows/i.test(navigator.userAgent);
-  window.__MARKREAD_LOCAL_BASE__ = isWindows
-    ? "http://markread-local.localhost/file/"
-    : "markread-local://localhost/file/";
+  window.__ZHIYUE_LOCAL_BASE__ = isWindows
+    ? "http://zhiyue-local.localhost/file/"
+    : "zhiyue-local://localhost/file/";
 
   const invoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
   const listen = (event, handler) => window.__TAURI__.event.listen(event, handler);
 
   const prefs = {
-    theme: localStorage.getItem("markread.theme") || "github-auto",
-    fontSize: parseInt(localStorage.getItem("markread.fontSize") || "16", 10) || 16,
+    theme: localStorage.getItem("zhiyue.theme") || "github-auto",
+    fontSize: parseInt(localStorage.getItem("zhiyue.fontSize") || "16", 10) || 16,
     pageWidth: (() => {
-      const saved = localStorage.getItem("markread.pageWidth");
+      const saved = localStorage.getItem("zhiyue.pageWidth");
       return saved !== null ? parseInt(saved, 10) : 860;
     })(),
-    showFrontMatter: localStorage.getItem("markread.showFrontMatter") === "true",
-    language: localStorage.getItem("markread.language") || "system",
+    showFrontMatter: localStorage.getItem("zhiyue.showFrontMatter") === "true",
+    language: localStorage.getItem("zhiyue.language") || "system",
   };
 
   let currentDoc = {
     path: null,
-    title: "MarkRead",
+    title: "Zhiyue",
     hasDocument: false,
     wordCount: 0,
     readingMinutes: 1,
@@ -59,19 +59,19 @@
   const langSelect = document.getElementById("lang-select");
 
   function getL10n() {
-    return window.MarkReadI18n.get(prefs.language);
+    return window.ZhiyueI18n.get(prefs.language);
   }
 
   function getResolvedLocale() {
-    return window.MarkReadI18n.resolve(prefs.language);
+    return window.ZhiyueI18n.resolve(prefs.language);
   }
 
   function savePrefs() {
-    localStorage.setItem("markread.theme", prefs.theme);
-    localStorage.setItem("markread.fontSize", String(prefs.fontSize));
-    localStorage.setItem("markread.pageWidth", String(prefs.pageWidth));
-    localStorage.setItem("markread.showFrontMatter", String(prefs.showFrontMatter));
-    localStorage.setItem("markread.language", prefs.language);
+    localStorage.setItem("zhiyue.theme", prefs.theme);
+    localStorage.setItem("zhiyue.fontSize", String(prefs.fontSize));
+    localStorage.setItem("zhiyue.pageWidth", String(prefs.pageWidth));
+    localStorage.setItem("zhiyue.showFrontMatter", String(prefs.showFrontMatter));
+    localStorage.setItem("zhiyue.language", prefs.language);
   }
 
   function applyI18nUI() {
@@ -116,8 +116,8 @@
   function applyPrefsToRenderer() {
     savePrefs();
     syncMenuUI();
-    if (window.MarkRead && isRendererReady) {
-      window.MarkRead.updatePreferences({
+    if (window.Zhiyue && isRendererReady) {
+      window.Zhiyue.updatePreferences({
         theme: prefs.theme,
         fontSize: prefs.fontSize,
         pageWidth: prefs.pageWidth,
@@ -143,7 +143,7 @@
       btnSidebar.classList.remove("active");
     }
     invoke("set_window_title", {
-      title: hasDoc ? `${currentDoc.title} — MarkRead` : "MarkRead",
+      title: hasDoc ? `${currentDoc.title} — Zhiyue` : "Zhiyue",
     }).catch(() => {});
   }
 
@@ -161,7 +161,7 @@
       btn.dataset.headingId = item.id;
       btn.style.paddingLeft = `${10 + Math.max(0, item.level - minLevel) * 12}px`;
       btn.addEventListener("click", () => {
-        window.MarkRead && window.MarkRead.scrollToHeading(item.id);
+        window.Zhiyue && window.Zhiyue.scrollToHeading(item.id);
       });
       tocList.appendChild(btn);
     }
@@ -176,7 +176,7 @@
 
   function renderDocument(doc, preserveScroll = false) {
     currentDoc.path = doc.path || null;
-    currentDoc.title = doc.title || "MarkRead";
+    currentDoc.title = doc.title || "Zhiyue";
     currentDoc.hasDocument = true;
     currentDoc.wordCount = doc.wordCount || 0;
     currentDoc.readingMinutes = doc.readingMinutes || 1;
@@ -195,8 +195,8 @@
       preserveScroll,
     };
 
-    if (isRendererReady && window.MarkRead) {
-      window.MarkRead.render(payload);
+    if (isRendererReady && window.Zhiyue) {
+      window.Zhiyue.render(payload);
     } else {
       pendingRenderPayload = payload;
     }
@@ -232,14 +232,14 @@
   }
 
   async function exportHTML() {
-    if (!currentDoc.hasDocument || !window.MarkRead) return;
+    if (!currentDoc.hasDocument || !window.Zhiyue) return;
     try {
-      const baseName = currentDoc.title.replace(/\.[^.]+$/, "") || "MarkRead";
+      const baseName = currentDoc.title.replace(/\.[^.]+$/, "") || "Zhiyue";
       const dest = await invoke("pick_save_html_file", {
         defaultName: `${baseName}.html`,
       });
       if (typeof dest === "string" && dest) {
-        const html = window.MarkRead.getStandaloneHTML(currentDoc.title);
+        const html = window.Zhiyue.getStandaloneHTML(currentDoc.title);
         await invoke("save_text_file", { path: dest, content: html });
       }
     } catch (err) {
@@ -265,19 +265,19 @@
     findBar.classList.add("hidden");
     findInput.value = "";
     findCount.textContent = "";
-    window.MarkRead && window.MarkRead.clearFind();
+    window.Zhiyue && window.Zhiyue.clearFind();
   }
 
   // Register JS bridge BEFORE shared/web/renderer.js loads
-  window.__MARKREAD_BRIDGE__ = (msg) => {
+  window.__ZHIYUE_BRIDGE__ = (msg) => {
     if (!msg || !msg.type) return;
     switch (msg.type) {
       case "ready":
         isRendererReady = true;
-        if (pendingRenderPayload && window.MarkRead) {
+        if (pendingRenderPayload && window.Zhiyue) {
           const payload = pendingRenderPayload;
           pendingRenderPayload = null;
-          window.MarkRead.render(payload);
+          window.Zhiyue.render(payload);
         }
         break;
       case "toc":
@@ -387,19 +387,19 @@
 
   // Find bar events
   findInput.addEventListener("input", () => {
-    window.MarkRead && window.MarkRead.find(findInput.value);
+    window.Zhiyue && window.Zhiyue.find(findInput.value);
   });
   findInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      if (e.shiftKey) window.MarkRead && window.MarkRead.findPrev();
-      else window.MarkRead && window.MarkRead.findNext();
+      if (e.shiftKey) window.Zhiyue && window.Zhiyue.findPrev();
+      else window.Zhiyue && window.Zhiyue.findNext();
     } else if (e.key === "Escape") {
       closeFindBar();
     }
   });
-  document.getElementById("find-next").addEventListener("click", () => window.MarkRead && window.MarkRead.findNext());
-  document.getElementById("find-prev").addEventListener("click", () => window.MarkRead && window.MarkRead.findPrev());
+  document.getElementById("find-next").addEventListener("click", () => window.Zhiyue && window.Zhiyue.findNext());
+  document.getElementById("find-prev").addEventListener("click", () => window.Zhiyue && window.Zhiyue.findPrev());
   document.getElementById("find-close").addEventListener("click", closeFindBar);
 
   // Keyboard shortcuts (Windows Ctrl + macOS Cmd compatible)
@@ -416,8 +416,8 @@
       openFindBar();
     } else if (e.key === "F3") {
       e.preventDefault();
-      if (e.shiftKey) window.MarkRead && window.MarkRead.findPrev();
-      else window.MarkRead && window.MarkRead.findNext();
+      if (e.shiftKey) window.Zhiyue && window.Zhiyue.findPrev();
+      else window.Zhiyue && window.Zhiyue.findNext();
     } else if (mod && e.shiftKey && e.key.toLowerCase() === "m") {
       e.preventDefault();
       prefs.showFrontMatter = !prefs.showFrontMatter;

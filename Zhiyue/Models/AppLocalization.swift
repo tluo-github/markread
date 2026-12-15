@@ -77,8 +77,8 @@ struct L10n {
 
     // Menus & Commands
     var isChinese: Bool { lang == .zhHans || lang == .zhHant }
-    var appDisplayName: String { isChinese ? "指月" : "MarkRead" }
-    var aboutMenu: String { t("About MarkRead", "关于指月", "關於指月", "MarkRead について", "MarkRead에 관하여") }
+    var appDisplayName: String { isChinese ? "指月" : "Zhiyue" }
+    var aboutMenu: String { t("About Zhiyue", "关于指月", "關於指月", "Zhiyue について", "Zhiyue에 관하여") }
     var newMenu: String { t("New", "新建", "新增", "新規", "새로 만들기") }
     var saveMenu: String { t("Save", "保存", "儲存", "保存", "저장") }
     var saveAsMenu: String { t("Save As…", "另存为…", "另存新檔…", "別名で保存…", "다른 이름으로 저장…") }

@@ -1,13 +1,13 @@
 ---
-title: MarkRead Showcase
+title: Zhiyue Showcase
 version: 0.1.6
 license: Free & Offline
-author: MarkRead
+author: Zhiyue
 ---
 
-# Welcome to MarkRead
+# Welcome to Zhiyue
 
-**MarkRead 0.1.6** — A minimal, native macOS Markdown reader inspired by Typora's typography aesthetics.
+**Zhiyue 0.1.6** — A minimal, native macOS Markdown reader inspired by Typora's typography aesthetics.
 
 Open any `.md` file from Finder, drag and drop it onto this window, or press `⌘O` to start reading immediately.
 
@@ -85,7 +85,7 @@ def find_markdown_files(root: Path) -> list[Path]:
 ### Shell
 
 ```bash
-# Build and launch MarkRead locally
+# Build and launch Zhiyue locally
 ./scripts/build.sh --run
 ```
 

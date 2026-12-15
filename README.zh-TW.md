@@ -1,17 +1,17 @@
-<img src="docs/icon.png" width="96" alt="MarkRead 圖示">
+<img src="docs/icon.png" width="96" alt="Zhiyue 圖示">
 
-# MarkRead
+# Zhiyue
 
 **免費、離線、無需註冊的 macOS / Windows 極簡本機 Markdown 閱讀器，致敬 Typora 排版美學。**
 
 [English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文 | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-MarkRead 專注於純粹舒適的本機 Markdown 閱讀體驗——無帳號、無訂閱、零網路請求。所有內容皆在你的電腦本機即時算繪，結合精緻的中英文排版、離線 Highlight.js 語法突顯與原生桌面整合。
+Zhiyue 專注於純粹舒適的本機 Markdown 閱讀體驗——無帳號、無訂閱、零網路請求。所有內容皆在你的電腦本機即時算繪，結合精緻的中英文排版、離線 Highlight.js 語法突顯與原生桌面整合。
 
 ## 核心特色
 
 - **原生極致輕量**：macOS 採用純 SwiftUI + WebKit（僅 ~2.5 MB），Windows 採用 Tauri v2 + 系統 WebView2（安裝檔僅 ~2.2 MB），秒速啟動、零網路相依
-- **Finder 空白鍵預覽（macOS）**：內建原生 `MarkReadQuickLook` 延伸功能，在 Finder 選取任意 `.md` 檔案按空白鍵即可即時預覽完整排版與程式碼高亮
+- **Finder 空白鍵預覽（macOS）**：內建原生 `ZhiyueQuickLook` 延伸功能，在 Finder 選取任意 `.md` 檔案按空白鍵即可即時預覽完整排版與程式碼高亮
 - **5 套 Typora 風格排版主題**：**GitHub（跟隨系統淺/深色）**、**GitHub Light**、**Night**、**Newsprint**、**Vue**，標題列與頁面無縫融合
 - **離線 Highlight.js 語法突顯**：內建 35+ 常用程式語言離線高亮、語言標籤與一鍵複製程式碼
 - **完整 Markdown 算繪**：GFM 表格、自訂核取方塊待辦清單、刪除線、GitHub / Obsidian 風格 Callout 提示卡片（`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION`）、`==螢光筆標記==`、YAML Front Matter 顯示/隱藏、本機相對路徑圖片（支援點擊燈箱檢視大圖）與相對 `.md` 連結跳轉
@@ -26,20 +26,20 @@ MarkRead 專注於純粹舒適的本機 Markdown 閱讀體驗——無帳號、�
 已通過 Apple Developer ID 簽章與 Apple 公證，安裝後即可直接雙擊開啟：
 
 ```bash
-brew tap tluo-github/markread https://github.com/tluo-github/markread
-brew install --cask markread
+brew tap tluo-github/zhiyue https://github.com/tluo-github/zhiyue
+brew install --cask zhiyue
 ```
 
-更新：`brew upgrade --cask markread` · 解除安裝：`brew uninstall --cask markread`
+更新：`brew upgrade --cask zhiyue` · 解除安裝：`brew uninstall --cask zhiyue`
 
 ### 直接下載安裝檔（macOS & Windows）
 
-前往 [GitHub Releases](https://github.com/tluo-github/markread/releases/latest) 下載：
+前往 [GitHub Releases](https://github.com/tluo-github/zhiyue/releases/latest) 下載：
 
-- **macOS (Apple Silicon)**：`MarkRead-<version>-arm64.dmg`
-- **macOS (Intel)**：`MarkRead-<version>-x86_64.dmg`
-- **Windows 安裝版**（自動註冊 `.md` 檔案關聯，無需系統管理員權限）：`MarkRead_<version>_x64-setup.exe` 或 `.msi`
-- **Windows 免安裝可攜版**（單一執行檔）：`MarkRead-portable-x64.exe`
+- **macOS (Apple Silicon)**：`Zhiyue-<version>-arm64.dmg`
+- **macOS (Intel)**：`Zhiyue-<version>-x86_64.dmg`
+- **Windows 安裝版**（自動註冊 `.md` 檔案關聯，無需系統管理員權限）：`Zhiyue_<version>_x64-setup.exe` 或 `.msi`
+- **Windows 免安裝可攜版**（單一執行檔）：`Zhiyue-portable-x64.exe`
 
 ## 快捷鍵
 
@@ -61,7 +61,7 @@ brew install --cask markread
 ## 跨平台目錄結構
 
 - `shared/web/`：macOS 與 Windows 100% 共用的離線排版與語法突顯引擎（`markdown-it`、`Highlight.js`、`themes.css`、`renderer.js`）
-- `MarkRead/` & `MarkReadQuickLook/`：原生 macOS SwiftUI 應用程式與 Finder Quick Look 延伸功能
+- `Zhiyue/` & `ZhiyueQuickLook/`：原生 macOS SwiftUI 應用程式與 Finder Quick Look 延伸功能
 - `windows/`：基於 Tauri v2（Rust + WebView2）的輕量 Windows 用戶端
 - `.github/workflows/build-windows.yml`：透過 GitHub Actions 自動雲端建置 Windows NSIS / MSI / 可攜版 `.exe`
 

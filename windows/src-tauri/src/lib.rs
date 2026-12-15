@@ -130,7 +130,7 @@ fn read_markdown_file(
     let title = canonical
         .file_name()
         .and_then(|n| n.to_str())
-        .unwrap_or("MarkRead")
+        .unwrap_or("Zhiyue")
         .to_string();
     let (word_count, reading_minutes) = compute_stats(&content);
 
@@ -252,7 +252,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(app_state)
-        .register_uri_scheme_protocol("markread-local", move |_ctx, request| {
+        .register_uri_scheme_protocol("zhiyue-local", move |_ctx, request| {
             let raw_path = request.uri().path();
             let stripped = raw_path
                 .strip_prefix("/file/")
@@ -307,10 +307,10 @@ pub fn run() {
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
-                let _ = window.set_title("MarkRead");
+                let _ = window.set_title("Zhiyue");
             }
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running MarkRead");
+        .expect("error while running Zhiyue");
 }

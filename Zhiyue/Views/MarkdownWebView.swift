@@ -17,26 +17,26 @@ final class WebViewController: ObservableObject {
 
     func scrollToHeading(_ id: String) {
         guard let encoded = encodeJSON(id) else { return }
-        evaluate("window.MarkRead && window.MarkRead.scrollToHeading(\(encoded));")
+        evaluate("window.Zhiyue && window.Zhiyue.scrollToHeading(\(encoded));")
     }
 
     func find(_ query: String) {
         guard let encoded = encodeJSON(query) else { return }
-        evaluate("window.MarkRead && window.MarkRead.find(\(encoded));")
+        evaluate("window.Zhiyue && window.Zhiyue.find(\(encoded));")
     }
 
     func findNext() {
-        evaluate("window.MarkRead && window.MarkRead.findNext();")
+        evaluate("window.Zhiyue && window.Zhiyue.findNext();")
     }
 
     func findPrev() {
-        evaluate("window.MarkRead && window.MarkRead.findPrev();")
+        evaluate("window.Zhiyue && window.Zhiyue.findPrev();")
     }
 
     func clearFind() {
         findTotal = 0
         findCurrent = 0
-        evaluate("window.MarkRead && window.MarkRead.clearFind();")
+        evaluate("window.Zhiyue && window.Zhiyue.clearFind();")
     }
 
     func exportPDF(suggestedName: String) {
@@ -66,7 +66,7 @@ final class WebViewController: ObservableObject {
 
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
-            webView.evaluateJavaScript("window.MarkRead.getStandaloneHTML(\(encodedTitle));") { value, _ in
+            webView.evaluateJavaScript("window.Zhiyue.getStandaloneHTML(\(encodedTitle));") { value, _ in
                 if let html = value as? String {
                     try? html.write(to: url, atomically: true, encoding: .utf8)
                 }
@@ -94,7 +94,7 @@ final class WebViewController: ObservableObject {
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: payload),
               let json = String(data: data, encoding: .utf8) else { return }
-        let js = "window.MarkRead && window.MarkRead.render(\(json));"
+        let js = "window.Zhiyue && window.Zhiyue.render(\(json));"
 
         if isPageReady {
             evaluate(js)
@@ -120,7 +120,7 @@ final class WebViewController: ObservableObject {
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: payload),
               let json = String(data: data, encoding: .utf8) else { return }
-        evaluate("window.MarkRead && window.MarkRead.updatePreferences(\(json));")
+        evaluate("window.Zhiyue && window.Zhiyue.updatePreferences(\(json));")
     }
 
     private func encodeJSON(_ value: String) -> String? {
@@ -205,7 +205,7 @@ struct MarkdownWebView: NSViewRepresentable {
         config.setURLSchemeHandler(schemeHandler, forURLScheme: LocalResourceSchemeHandler.assetScheme)
         config.setURLSchemeHandler(schemeHandler, forURLScheme: LocalResourceSchemeHandler.localFileScheme)
 
-        config.userContentController.add(context.coordinator, name: "markread")
+        config.userContentController.add(context.coordinator, name: "zhiyue")
         config.preferences.setValue(true, forKey: "developerExtrasEnabled")
 
         let webView = DropAwareWebView(frame: .zero, configuration: config)
@@ -286,7 +286,7 @@ struct MarkdownWebView: NSViewRepresentable {
             _ userContentController: WKUserContentController,
             didReceive message: WKScriptMessage
         ) {
-            guard message.name == "markread",
+            guard message.name == "zhiyue",
                   let dict = message.body as? [String: Any],
                   let type = dict["type"] as? String else {
                 return

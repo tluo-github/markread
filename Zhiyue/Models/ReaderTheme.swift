@@ -94,23 +94,23 @@ final class ReaderPreferences: ObservableObject {
     private let defaults = UserDefaults.standard
 
     @Published var theme: ReaderTheme {
-        didSet { defaults.set(theme.rawValue, forKey: "markread.theme") }
+        didSet { defaults.set(theme.rawValue, forKey: "zhiyue.theme") }
     }
 
     @Published var fontSize: Int {
-        didSet { defaults.set(fontSize, forKey: "markread.fontSize") }
+        didSet { defaults.set(fontSize, forKey: "zhiyue.fontSize") }
     }
 
     @Published var pageWidth: PageWidth {
-        didSet { defaults.set(pageWidth.rawValue, forKey: "markread.pageWidth") }
+        didSet { defaults.set(pageWidth.rawValue, forKey: "zhiyue.pageWidth") }
     }
 
     @Published var showFrontMatter: Bool {
-        didSet { defaults.set(showFrontMatter, forKey: "markread.showFrontMatter") }
+        didSet { defaults.set(showFrontMatter, forKey: "zhiyue.showFrontMatter") }
     }
 
     @Published var language: AppLanguage {
-        didSet { defaults.set(language.rawValue, forKey: "markread.language") }
+        didSet { defaults.set(language.rawValue, forKey: "zhiyue.language") }
     }
 
     var l10n: L10n {
@@ -118,22 +118,22 @@ final class ReaderPreferences: ObservableObject {
     }
 
     private init() {
-        let savedTheme = defaults.string(forKey: "markread.theme") ?? ReaderTheme.auto.rawValue
+        let savedTheme = defaults.string(forKey: "zhiyue.theme") ?? ReaderTheme.auto.rawValue
         self.theme = ReaderTheme(rawValue: savedTheme) ?? .auto
 
-        let savedFontSize = defaults.integer(forKey: "markread.fontSize")
+        let savedFontSize = defaults.integer(forKey: "zhiyue.fontSize")
         self.fontSize = savedFontSize > 0 ? savedFontSize : 16
 
-        if defaults.object(forKey: "markread.pageWidth") != nil {
-            let savedWidth = defaults.integer(forKey: "markread.pageWidth")
+        if defaults.object(forKey: "zhiyue.pageWidth") != nil {
+            let savedWidth = defaults.integer(forKey: "zhiyue.pageWidth")
             self.pageWidth = PageWidth(rawValue: savedWidth) ?? .standard
         } else {
             self.pageWidth = .standard
         }
 
-        self.showFrontMatter = defaults.bool(forKey: "markread.showFrontMatter")
+        self.showFrontMatter = defaults.bool(forKey: "zhiyue.showFrontMatter")
 
-        let savedLang = defaults.string(forKey: "markread.language") ?? AppLanguage.system.rawValue
+        let savedLang = defaults.string(forKey: "zhiyue.language") ?? AppLanguage.system.rawValue
         self.language = AppLanguage(rawValue: savedLang) ?? .system
     }
 

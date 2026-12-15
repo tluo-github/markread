@@ -3,15 +3,15 @@
 
   const postToHost = (payload) => {
     try {
-      if (typeof window.__MARKREAD_BRIDGE__ === "function") {
-        window.__MARKREAD_BRIDGE__(payload);
+      if (typeof window.__ZHIYUE_BRIDGE__ === "function") {
+        window.__ZHIYUE_BRIDGE__(payload);
         return;
       }
-      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.markread) {
-        window.webkit.messageHandlers.markread.postMessage(payload);
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.zhiyue) {
+        window.webkit.messageHandlers.zhiyue.postMessage(payload);
       }
     } catch (err) {
-      console.error("MarkRead bridge error:", err);
+      console.error("Zhiyue bridge error:", err);
     }
   };
 
@@ -415,9 +415,9 @@
       const src = img.getAttribute("src");
       if (src) {
         const trimmed = src.trim();
-        if (!/^(https?:|data:|markread-local:|markread-asset:|blob:)/i.test(trimmed)) {
+        if (!/^(https?:|data:|zhiyue-local:|zhiyue-asset:|blob:)/i.test(trimmed)) {
           const cleanPath = trimmed.replace(/^\.\//, "");
-          const base = window.__MARKREAD_LOCAL_BASE__ || "markread-local://file/";
+          const base = window.__ZHIYUE_LOCAL_BASE__ || "zhiyue-local://file/";
           img.setAttribute("src", `${base}${encodeURI(cleanPath)}`);
         }
       }
@@ -686,7 +686,7 @@
   }
 
   // Public API invoked from Host (Swift WKWebView or Windows Tauri)
-  window.MarkRead = {
+  window.Zhiyue = {
     render(payload) {
       const savedScrollY = payload.preserveScroll ? getScrollY() : 0;
 
@@ -803,7 +803,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(docTitle || "MarkRead Export")}</title>
+  <title>${escapeHtml(docTitle || "Zhiyue Export")}</title>
   <style>
 ${cssText}
   </style>

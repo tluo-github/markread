@@ -2,11 +2,11 @@ import Foundation
 import UniformTypeIdentifiers
 import WebKit
 
-/// Serves offline bundled web assets (`markread-asset://app/...`)
-/// and local document resources such as relative images (`markread-local://file/...`).
+/// Serves offline bundled web assets (`zhiyue-asset://app/...`)
+/// and local document resources such as relative images (`zhiyue-local://file/...`).
 final class LocalResourceSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let assetScheme = "markread-asset"
-    static let localFileScheme = "markread-local"
+    static let assetScheme = "zhiyue-asset"
+    static let localFileScheme = "zhiyue-local"
 
     private let baseDirectoryProvider: () -> URL?
 

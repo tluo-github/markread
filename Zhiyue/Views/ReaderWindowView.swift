@@ -351,11 +351,11 @@ struct ReaderWindowView: View {
                 findNext: { webController.findNext() },
                 findPrev: { webController.findPrev() },
                 exportPDF: {
-                    let base = document.fileURL?.deletingPathExtension().lastPathComponent ?? "MarkRead"
+                    let base = document.fileURL?.deletingPathExtension().lastPathComponent ?? "Zhiyue"
                     webController.exportPDF(suggestedName: base)
                 },
                 exportHTML: {
-                    let base = document.fileURL?.deletingPathExtension().lastPathComponent ?? "MarkRead"
+                    let base = document.fileURL?.deletingPathExtension().lastPathComponent ?? "Zhiyue"
                     webController.exportHTML(suggestedName: base, title: document.title)
                 },
                 hasDocument: document.hasDocument,

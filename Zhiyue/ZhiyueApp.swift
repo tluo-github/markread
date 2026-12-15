@@ -24,7 +24,7 @@ final class AppRouter {
     private var openNewWindow: ((URL) -> Void)?
 
     private init() {
-        // Parse CLI file arguments if launched via terminal: MarkRead path/to/file.md
+        // Parse CLI file arguments if launched via terminal: Zhiyue path/to/file.md
         let args = Array(CommandLine.arguments.dropFirst())
         var index = 0
         while index < args.count {
@@ -119,7 +119,7 @@ final class AppRouter {
     }
 }
 
-let openLog = Logger(subsystem: "com.markread.app", category: "open")
+let openLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.zhiyue.app", category: "open")
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -168,7 +168,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct MarkReadApp: App {
+struct ZhiyueApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @FocusedValue(\.windowActions) private var windowActions
 

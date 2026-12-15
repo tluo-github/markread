@@ -11,8 +11,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
-APP_NAME="MarkRead"
-EXT_NAME="MarkReadQuickLook"
+APP_NAME="Zhiyue"
+EXT_NAME="ZhiyueQuickLook"
 NOTARY_PROFILE="${NOTARY_PROFILE:-quotabar-notary}"
 VERSION="$(sed -n 's/.*MARKETING_VERSION:[[:space:]]*"\([^"]*\)".*/\1/p' project.yml | head -1)"
 
@@ -22,7 +22,7 @@ if [[ -n "$FOUND" ]]; then
   IDENTITY="$FOUND"
 fi
 
-echo "==> MarkRead macOS Release v$VERSION"
+echo "==> Zhiyue macOS Release v$VERSION"
 echo "==> Signing identity: $IDENTITY"
 echo "==> Notary profile:   $NOTARY_PROFILE"
 
@@ -31,7 +31,7 @@ xcodegen generate
 notarize() {
   local target="$1"
   local log_file
-  log_file="$(mktemp /tmp/markread-notary.XXXXXX.log)"
+  log_file="$(mktemp /tmp/zhiyue-notary.XXXXXX.log)"
   for attempt in 1 2 3; do
     echo "==> Notarizing $(basename "$target") (attempt $attempt)..."
     if xcrun notarytool submit "$target" --keychain-profile "$NOTARY_PROFILE" --wait --timeout 20m 2>&1 | tee "$log_file" \
@@ -61,7 +61,7 @@ package_arch() {
   mkdir -p "$ROOT_DIR/dist" "$stage_app_dir"
 
   xcodebuild \
-    -project "$ROOT_DIR/MarkRead.xcodeproj" \
+    -project "$ROOT_DIR/Zhiyue.xcodeproj" \
     -scheme "$APP_NAME" \
     -configuration Release \
     -derivedDataPath "$derived" \
@@ -84,12 +84,12 @@ package_arch() {
 
   # Sign inside-out: embedded Quick Look extension first, then host app
   if [[ "$IDENTITY" == "-" ]]; then
-    codesign --force --entitlements "$ROOT_DIR/MarkReadQuickLook/MarkReadQuickLook.entitlements" --sign - "$ext_app"
+    codesign --force --entitlements "$ROOT_DIR/ZhiyueQuickLook/ZhiyueQuickLook.entitlements" --sign - "$ext_app"
     codesign --force --sign - "$arch_app"
     echo "==> Built $arch_app ($VERSION, $arch, ad-hoc signed)"
   else
     codesign --force --options runtime --timestamp \
-      --entitlements "$ROOT_DIR/MarkReadQuickLook/MarkReadQuickLook.entitlements" \
+      --entitlements "$ROOT_DIR/ZhiyueQuickLook/ZhiyueQuickLook.entitlements" \
       --sign "$IDENTITY" "$ext_app"
     codesign --force --options runtime --timestamp \
       --sign "$IDENTITY" "$arch_app"

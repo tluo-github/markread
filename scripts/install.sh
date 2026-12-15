@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-BUILD_APP="$ROOT_DIR/.build/DerivedData/Build/Products/Release/MarkRead.app"
-DEST_APP="/Applications/MarkRead.app"
+BUILD_APP="$ROOT_DIR/.build/DerivedData/Build/Products/Release/Zhiyue.app"
+DEST_APP="/Applications/Zhiyue.app"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister"
 
 if [[ ! -d "$BUILD_APP" ]]; then
@@ -11,21 +11,21 @@ if [[ ! -d "$BUILD_APP" ]]; then
   exit 1
 fi
 
-echo "==> Installing MarkRead.app to $DEST_APP..."
+echo "==> Installing Zhiyue.app to $DEST_APP..."
 rm -rf "$DEST_APP"
 cp -R "$BUILD_APP" "$DEST_APP"
 
 echo "==> Refreshing LaunchServices & Quick Look registration..."
 "$LSREGISTER" -u "$BUILD_APP" 2>/dev/null || true
 "$LSREGISTER" -f "$DEST_APP"
-pluginkit -a "$DEST_APP/Contents/PlugIns/MarkReadQuickLook.appex" 2>/dev/null || true
+pluginkit -a "$DEST_APP/Contents/PlugIns/ZhiyueQuickLook.appex" 2>/dev/null || true
 pluginkit -e use -i com.markread.app.quicklook 2>/dev/null || true
 qlmanage -r 2>/dev/null || true
 qlmanage -r cache 2>/dev/null || true
 echo "==> Quick Look extension status:"
 pluginkit -m -v -i com.markread.app.quicklook || true
 
-echo "==> Setting MarkRead.app as default handler for Markdown files..."
+echo "==> Setting Zhiyue.app as default handler for Markdown files..."
 swift - "$DEST_APP" <<'EOF'
 import AppKit
 import CoreServices

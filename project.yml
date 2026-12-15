@@ -1,4 +1,4 @@
-name: MarkRead
+name: Zhiyue
 options:
   bundleIdPrefix: com.markread
   developmentLanguage: en
@@ -13,11 +13,11 @@ settings:
     SWIFT_VERSION: "5.9"
 
 targets:
-  MarkRead:
+  Zhiyue:
     type: application
     platform: macOS
     sources:
-      - path: MarkRead
+      - path: Zhiyue
         excludes:
           - Info.plist
       - path: shared/Sample.md
@@ -26,14 +26,14 @@ targets:
         buildPhase: resources
         type: folder
     dependencies:
-      - target: MarkReadQuickLook
+      - target: ZhiyueQuickLook
         embed: true
         codeSign: true
     settings:
       base:
-        PRODUCT_NAME: MarkRead
+        PRODUCT_NAME: Zhiyue
         PRODUCT_BUNDLE_IDENTIFIER: com.markread.app
-        INFOPLIST_FILE: MarkRead/Info.plist
+        INFOPLIST_FILE: Zhiyue/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         MACOSX_DEPLOYMENT_TARGET: "13.0"
         ENABLE_APP_SANDBOX: NO
@@ -44,23 +44,23 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         COMBINE_HIDPI_IMAGES: YES
 
-  MarkReadQuickLook:
+  ZhiyueQuickLook:
     type: app-extension
     platform: macOS
     sources:
-      - path: MarkReadQuickLook
+      - path: ZhiyueQuickLook
         excludes:
           - Info.plist
-          - MarkReadQuickLook.entitlements
+          - ZhiyueQuickLook.entitlements
       - path: shared/web
         buildPhase: resources
         type: folder
     settings:
       base:
-        PRODUCT_NAME: MarkReadQuickLook
+        PRODUCT_NAME: ZhiyueQuickLook
         PRODUCT_BUNDLE_IDENTIFIER: com.markread.app.quicklook
-        INFOPLIST_FILE: MarkReadQuickLook/Info.plist
-        CODE_SIGN_ENTITLEMENTS: MarkReadQuickLook/MarkReadQuickLook.entitlements
+        INFOPLIST_FILE: ZhiyueQuickLook/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ZhiyueQuickLook/ZhiyueQuickLook.entitlements
         GENERATE_INFOPLIST_FILE: NO
         MACOSX_DEPLOYMENT_TARGET: "13.0"
         ENABLE_APP_SANDBOX: YES

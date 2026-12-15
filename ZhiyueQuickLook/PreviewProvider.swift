@@ -8,22 +8,144 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
     private static var cachedContext: JSContext?
     private static var cachedCSS: String = ""
 
+    private static let maxTotalAttachmentBytes = 32 * 1024 * 1024
+    private static let imgSrcRegex = try! NSRegularExpression(
+        pattern: #"(<img\b[^>]*?\bsrc=)(["'])([^"']+)\2"#,
+        options: [.caseInsensitive]
+    )
+
     func providePreview(for request: QLFilePreviewRequest) async throws -> QLPreviewReply {
         let fileURL = request.fileURL
         let markdown = try readMarkdownText(from: fileURL)
         let title = fileURL.lastPathComponent
-        let html = Self.renderHTML(markdown: markdown, title: title)
+        let rawHTML = Self.renderHTML(markdown: markdown, title: title)
+        let baseDir = fileURL.deletingLastPathComponent()
+        let (html, attachments) = Self.inlineLocalImages(in: rawHTML, baseDirectory: baseDir)
 
         let data = Data(html.utf8)
         let reply = QLPreviewReply(
             dataOfContentType: .html,
             contentSize: CGSize(width: 880, height: 680)
-        ) { _ in
+        ) { replyToUpdate in
+            replyToUpdate.attachments = attachments
             return data
         }
         reply.stringEncoding = .utf8
         reply.title = title
         return reply
+    }
+
+    /// 把 HTML 中引用的本地图片转为 cid: 附件，确保 Quick Look 预览能正确显示相对/绝对路径图片。
+    private static func inlineLocalImages(
+        in html: String,
+        baseDirectory: URL
+    ) -> (String, [String: QLPreviewReplyAttachment]) {
+        let nsHTML = html as NSString
+        let matches = imgSrcRegex.matches(
+            in: html,
+            options: [],
+            range: NSRange(location: 0, length: nsHTML.length)
+        )
+        guard !matches.isEmpty else { return (html, [:]) }
+
+        var attachments: [String: QLPreviewReplyAttachment] = [:]
+        var pathToCID: [String: String] = [:]
+        var totalBytes = 0
+
+        let result = NSMutableString(string: html)
+        // 逆序替换，避免 range 偏移
+        for match in matches.reversed() {
+            let srcRange = match.range(at: 3)
+            let rawSrc = nsHTML.substring(with: srcRange)
+            guard let imageURL = resolveLocalImageURL(rawSrc, baseDirectory: baseDirectory) else {
+                continue
+            }
+
+            let cacheKey = imageURL.path
+            if let existingCID = pathToCID[cacheKey] {
+                result.replaceCharacters(in: srcRange, with: "cid:\(existingCID)")
+                continue
+            }
+
+            guard let imageData = try? Data(contentsOf: imageURL),
+                  !imageData.isEmpty,
+                  totalBytes + imageData.count <= maxTotalAttachmentBytes else {
+                continue
+            }
+
+            let cid = "img-\(attachments.count)"
+            let contentType = contentTypeForURL(imageURL)
+            attachments[cid] = QLPreviewReplyAttachment(data: imageData, contentType: contentType)
+            pathToCID[cacheKey] = cid
+            totalBytes += imageData.count
+            result.replaceCharacters(in: srcRange, with: "cid:\(cid)")
+        }
+
+        return (result as String, attachments)
+    }
+
+    private static func resolveLocalImageURL(_ rawSrc: String, baseDirectory: URL) -> URL? {
+        let unescaped = rawSrc
+            .replacingOccurrences(of: "&amp;", with: "&")
+            .replacingOccurrences(of: "&quot;", with: "\"")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !unescaped.isEmpty else { return nil }
+
+        let lower = unescaped.lowercased()
+        if lower.hasPrefix("http://")
+            || lower.hasPrefix("https://")
+            || lower.hasPrefix("data:")
+            || lower.hasPrefix("cid:")
+            || lower.hasPrefix("//") {
+            return nil
+        }
+
+        if lower.hasPrefix("file://") {
+            guard let url = URL(string: unescaped), url.isFileURL else { return nil }
+            let standardized = url.standardizedFileURL
+            return FileManager.default.fileExists(atPath: standardized.path) ? standardized : nil
+        }
+
+        // 去掉查询参数或锚点
+        let stripped = unescaped
+            .split(separator: "#", maxSplits: 1).first.map(String.init)?
+            .split(separator: "?", maxSplits: 1).first.map(String.init) ?? unescaped
+        guard !stripped.isEmpty else { return nil }
+
+        var candidates: [String] = []
+        if let decoded = stripped.removingPercentEncoding, decoded != stripped {
+            candidates.append(decoded)
+        }
+        candidates.append(stripped)
+
+        for candidate in candidates {
+            let url: URL
+            if candidate.hasPrefix("/") {
+                url = URL(fileURLWithPath: candidate).standardizedFileURL
+            } else {
+                url = URL(fileURLWithPath: candidate, relativeTo: baseDirectory).standardizedFileURL
+            }
+            if FileManager.default.fileExists(atPath: url.path) {
+                return url
+            }
+        }
+        return nil
+    }
+
+    private static func contentTypeForURL(_ url: URL) -> UTType {
+        switch url.pathExtension.lowercased() {
+        case "png": return .png
+        case "jpg", "jpeg": return .jpeg
+        case "gif": return .gif
+        case "webp": return .webP
+        case "svg": return .svg
+        case "heic": return .heic
+        case "bmp": return .bmp
+        case "tif", "tiff": return .tiff
+        case "ico": return .ico
+        default:
+            return UTType(filenameExtension: url.pathExtension) ?? .data
+        }
     }
 
     private func readMarkdownText(from url: URL) throws -> String {
